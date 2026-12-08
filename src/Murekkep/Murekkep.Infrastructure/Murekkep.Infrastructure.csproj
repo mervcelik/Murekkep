@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Murekkep.Application\Murekkep.Application.csproj" />
+    <ProjectReference Include="..\Murekkep.Domain\Murekkep.Domain.csproj" />
+    <ProjectReference Include="..\..\core\Core.Security\Core.Security.csproj" />
+    <ProjectReference Include="..\..\core\Core.Mailing\Core.Mailing.csproj" />
+  </ItemGroup>
+</Project>

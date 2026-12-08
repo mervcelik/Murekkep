@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Murekkep.Application\Murekkep.Application.csproj" />
+    <ProjectReference Include="..\Murekkep.Domain\Murekkep.Domain.csproj" />
+    <ProjectReference Include="..\..\core\Core.Persistence\Core.Persistence.csproj" />
+  </ItemGroup>
+</Project>

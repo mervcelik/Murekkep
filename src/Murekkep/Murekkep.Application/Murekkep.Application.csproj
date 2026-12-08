@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Murekkep.Domain\Murekkep.Domain.csproj" />
+    <ProjectReference Include="..\..\core\Core.Application\Core.Application.csproj" />
+    <ProjectReference Include="..\..\core\Core.CrossCuttingConcerns\Core.CrossCuttingConcerns.csproj" />
+    <ProjectReference Include="..\..\core\Core.Persistence\Core.Persistence.csproj" />
+  </ItemGroup>
+</Project>
