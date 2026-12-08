@@ -40,7 +40,7 @@ jobs:
         run: >
           dotnet ef migrations has-pending-model-changes
           -p src/Murekkep/Murekkep.Persistence -s src/Murekkep/Murekkep.WebAPI
-          -c Release --no-build
+          --configuration Release --no-build
 
       # Entegrasyon testleri Testcontainers ile MSSQL başlatır (runner'da Docker hazır).
       - name: Test
