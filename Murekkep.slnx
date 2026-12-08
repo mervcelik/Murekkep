@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path=".editorconfig" />
+    <File Path="docker-compose.yml" />
+    <File Path="CLAUDE.md" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/core/">
+    <Project Path="src/core/Core.Application/Core.Application.csproj" />
+    <Project Path="src/core/Core.CrossCuttingConcerns/Core.CrossCuttingConcerns.csproj" />
+    <Project Path="src/core/Core.Domain/Core.Domain.csproj" />
+    <Project Path="src/core/Core.Mailing/Core.Mailing.csproj" />
+    <Project Path="src/core/Core.Persistence/Core.Persistence.csproj" />
+    <Project Path="src/core/Core.Security/Core.Security.csproj" />
+  </Folder>
+  <Folder Name="/src/Murekkep/">
+    <Project Path="src/Murekkep/Murekkep.Application/Murekkep.Application.csproj" />
+    <Project Path="src/Murekkep/Murekkep.Domain/Murekkep.Domain.csproj" />
+    <Project Path="src/Murekkep/Murekkep.Infrastructure/Murekkep.Infrastructure.csproj" />
+    <Project Path="src/Murekkep/Murekkep.Persistence/Murekkep.Persistence.csproj" />
+    <Project Path="src/Murekkep/Murekkep.WebAPI/Murekkep.WebAPI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Core.UnitTests/Core.UnitTests.csproj" />
+    <Project Path="tests/Murekkep.Application.UnitTests/Murekkep.Application.UnitTests.csproj" />
+    <Project Path="tests/Murekkep.ArchitectureTests/Murekkep.ArchitectureTests.csproj" />
+    <Project Path="tests/Murekkep.WebAPI.IntegrationTests/Murekkep.WebAPI.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

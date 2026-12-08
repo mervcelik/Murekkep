@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Murekkep\Murekkep.WebAPI\Murekkep.WebAPI.csproj" />
+    <ProjectReference Include="..\..\src\core\Core.Security\Core.Security.csproj" />
+    <ProjectReference Include="..\..\src\core\Core.Mailing\Core.Mailing.csproj" />
+  </ItemGroup>
+</Project>
