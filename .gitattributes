@@ -1,0 +1,10 @@
+# Satır sonları her ortamda LF (Prettier ve .editorconfig ile uyumlu)
+* text=auto eol=lf
+
+# İkili dosyalar
+*.png binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
