@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage*/
+artifacts/
+
+# Uygulama çalışma zamanı
+logs/
+storage/
+src/**/appsettings.Development.local.json
+
+# Ortam değişkenleri / sırlar
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+web/dist/
+web/coverage/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/playwright/.cache/
+
+# Editör / işletim sistemi
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
