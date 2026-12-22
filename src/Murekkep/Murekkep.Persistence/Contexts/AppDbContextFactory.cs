@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Murekkep.Application.Services.Abstractions;
 
 namespace Murekkep.Persistence.Contexts;
 
@@ -18,6 +19,14 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
             .UseSqlServer(connectionString)
             .Options;
 
-        return new AppDbContext(options);
+        return new AppDbContext(options, new NoUser());
+    }
+
+    private sealed class NoUser : ICurrentUser
+    {
+        public bool IsAuthenticated => false;
+        public Guid? UserId => null;
+        public Guid? CompanyId => null;
+        public string? Role => null;
     }
 }

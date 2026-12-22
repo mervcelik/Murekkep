@@ -1,37 +1,24 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Murekkep.Application.Services.Abstractions;
 
 namespace Murekkep.Infrastructure.Security;
 
 /// <summary>Kullanıcı bilgisini HTTP isteğindeki doğrulanmış token claim'lerinden okur.</summary>
-public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
+/// <remarks>Arka plan işinde kiracı <see cref="JobTenantContext"/>'ten gelir.</remarks>
+public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor, JobTenantContext jobTenant) : ICurrentUser, IRequestInfo
 {
-    public const string UserIdClaim = "sub";
-    public const string CompanyIdClaim = "cid";
-    public const string RoleClaim = "role";
-
-    private ClaimsPrincipal? Principal => httpContextAccessor.HttpContext?.User;
+    private System.Security.Claims.ClaimsPrincipal? Principal => httpContextAccessor.HttpContext?.User;
 
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
 
-    public Guid? UserId => ReadGuid(UserIdClaim, ClaimTypes.NameIdentifier);
+    public Guid? UserId => ReadGuid(AppClaimTypes.UserId);
 
-    public Guid? CompanyId => ReadGuid(CompanyIdClaim);
+    public Guid? CompanyId => jobTenant.CompanyId ?? ReadGuid(AppClaimTypes.CompanyId);
 
-    public string? Role => IsAuthenticated
-        ? Principal!.FindFirst(RoleClaim)?.Value ?? Principal.FindFirst(ClaimTypes.Role)?.Value
-        : null;
+    public string? Role => IsAuthenticated ? Principal!.FindFirst(AppClaimTypes.Role)?.Value : null;
 
-    private Guid? ReadGuid(params string[] claimTypes)
-    {
-        if (!IsAuthenticated) return null;
-        foreach (var type in claimTypes)
-        {
-            var value = Principal!.FindFirst(type)?.Value;
-            if (Guid.TryParse(value, out var id)) return id;
-        }
+    public string? IpAddress => httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
-        return null;
-    }
+    private Guid? ReadGuid(string claimType) =>
+        IsAuthenticated && Guid.TryParse(Principal!.FindFirst(claimType)?.Value, out var id) ? id : null;
 }

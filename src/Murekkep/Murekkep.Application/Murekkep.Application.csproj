@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="Murekkep.Application.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AutoMapper" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
@@ -9,5 +12,6 @@
     <ProjectReference Include="..\..\core\Core.Application\Core.Application.csproj" />
     <ProjectReference Include="..\..\core\Core.CrossCuttingConcerns\Core.CrossCuttingConcerns.csproj" />
     <ProjectReference Include="..\..\core\Core.Persistence\Core.Persistence.csproj" />
+    <ProjectReference Include="..\..\core\Core.Security\Core.Security.csproj" />
   </ItemGroup>
 </Project>

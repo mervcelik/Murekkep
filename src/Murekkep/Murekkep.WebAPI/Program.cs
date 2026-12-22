@@ -9,9 +9,14 @@ using Murekkep.Infrastructure;
 using Murekkep.Persistence;
 using Murekkep.Persistence.Contexts;
 using Murekkep.WebAPI.Infrastructure;
+using Murekkep.WebAPI.Middleware;
+using Murekkep.WebAPI.Security;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Sunucu yazılımı yanıtta duyurulmaz.
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 builder.Services.AddDefaultSerilog(builder.Configuration, "Murekkep.WebAPI");
 
@@ -41,17 +46,28 @@ builder.Services
     })
     .AddOpenApi();
 
+builder.Services
+    .AddJwtAuthentication(builder.Configuration)
+    .AddAppAuthorization()
+    .AddAuthRateLimiting(builder.Configuration);
+
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(o => o.AddPolicy(CorsPolicies.Web, policy => policy
     .WithOrigins(allowedOrigins)
-    .AllowAnyHeader()
-    .AllowAnyMethod()
+    .WithHeaders("Authorization", "Content-Type", "X-Client-Type", "X-Requested-With")
+    .WithMethods("GET", "POST", "PUT", "DELETE")
     .AllowCredentials()
     .WithExposedHeaders("Content-Disposition", "api-supported-versions")));
 
+builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
+
 var app = builder.Build();
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
+// HSTS sadece HTTPS yanıtlarında gönderilir; geliştirmede kapalı.
+if (!app.Environment.IsDevelopment()) app.UseHsts();
 
 // İstek logu dışta: hata middleware'inin ürettiği son durum kodunu (ör. 409) görür.
 app.UseSerilogRequestLogging();
@@ -61,13 +77,21 @@ if (app.Environment.IsDevelopment())
 {
     // Frontend tipleri buradan üretilir: npm run api:types
     // Her API sürümü için ayrı doküman: /openapi/v1.json
-    app.MapOpenApi().WithDocumentPerVersion();
+    app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
 }
 
 app.UseCors(CorsPolicies.Web);
+app.UseAuthRateLimiting();
 
-app.MapHealthChecks("/health", new HealthCheckOptions { AllowCachingResponses = false });
+app.UseAuthentication();
+app.UseMiddleware<SessionValidationMiddleware>();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions { AllowCachingResponses = false }).AllowAnonymous();
 app.MapControllers();
+
+app.UseBackgroundJobSchedules();
+await app.SeedSystemAdminAsync();
 
 await app.RunAsync();
 
