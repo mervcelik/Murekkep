@@ -157,9 +157,9 @@ Not: `Application` → `Core.Persistence` bağımlılığı (repository arayüzl
 | Konu | Karar |
 |---|---|
 | Access token | JWT, HS256 (anahtar ortam değişkeninden, ≥ 256 bit), **15 dk** ömür. Claim'ler: `sub` (userId), `cid` (companyId), `role`, `sstamp` (security stamp), `jti` |
-| Refresh token | 64 bayt rastgele değer; veritabanında **SHA-256 özeti** saklanır. Ömür 14 gün (kayan). Her kullanımda **rotasyon** (eskisi iptal, yenisi verilir) |
+| Refresh token | 64 bayt rastgele değer; veritabanında **SHA-256 özeti** saklanır. Ömür: "Beni hatırla" işaretliyse (ve mobilde her zaman) 14 gün kayan; işaretsizse girişten itibaren en fazla 12 saat, sabit (K-063). Her kullanımda **rotasyon** (eskisi iptal, yenisi verilir; kalıcılık ve sabit bitiş yeni token'a geçer) |
 | Tekrar kullanım tespiti | İptal edilmiş bir refresh token tekrar gelirse aynı "token ailesinin" tamamı iptal edilir (çalınma şüphesi) |
-| Web'de saklama | Access token sadece Redux belleğinde. Refresh token **httpOnly + Secure + SameSite=Strict** cookie, `Path=/api/v1/auth` |
+| Web'de saklama | Access token sadece Redux belleğinde. Refresh token **httpOnly + Secure + SameSite=Strict** cookie, `Path=/api/v1/auth`. "Beni hatırla" işaretsizse cookie'nin `Expires`'ı yoktur (oturum çerezi, tarayıcı kapanınca silinir) |
 | Mobilde saklama | Refresh token istek/yanıt gövdesinde; mobil uygulama güvenli depoda (Keychain/Keystore) tutar. İstemci tipi `X-Client-Type: web|mobile` başlığıyla belirtilir |
 | Sayfa yenileme | Uygulama açılışında `POST /auth/refresh` ile yeni access token alınır |
 | CSRF | Refresh uç noktası cookie kullandığı için `SameSite=Strict` + zorunlu özel başlık (`X-Requested-With`) |
@@ -170,6 +170,12 @@ Not: `Application` → `Core.Persistence` bağımlılığı (repository arayüzl
 | Şifre | ASP.NET Core `PasswordHasher<T>` (PBKDF2). En az 8 karakter, harf + rakam |
 | Brute force | `/auth/login` ve `/auth/refresh` için IP + e-posta bazlı rate limiting (ASP.NET Core RateLimiter) |
 | Çıkış | `POST /auth/logout` refresh token'ı iptal eder, cookie'yi siler |
+
+### Güvenlik başlıkları ve CORS (Faz 10)
+- **API** (`SecurityHeadersMiddleware`, her yanıtta, hata yanıtları dahil): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP `default-src 'none'`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-site`, varsayılan `Cache-Control: no-store`. `Server` başlığı kapalı. HSTS (365 gün) Development dışında ve HTTPS'te.
+- **Web** (`web/security-headers.ts`): CSP'de `script-src 'self'`; `style-src` MUI/Emotion için `'unsafe-inline'` içerir; `blob:` PDF ve logo önizlemesi içindir. `vite preview` bu başlıkları gönderir, yani E2E testleri CSP altında koşar. **Yayında web sunucusu aynı başlıkları göndermelidir** (nginx/IIS ayarı bu dosyadan yazılır).
+- **CORS:** sadece `Cors:AllowedOrigins`; yöntemler GET/POST/PUT/DELETE, başlıklar `Authorization`, `Content-Type`, `X-Client-Type`, `X-Requested-With`.
+- **IDOR:** `IdorTests`, kimlik alan bütün şirket uçlarını rota tablosuyla karşılaştırır; yeni bir `{id}` ucu listeye eklenmezse test kalır.
 
 ### Yetkilendirme
 - İki rol, iki politika: `CompanyUser` (şirket uç noktaları) ve `SystemAdmin` (`/api/v1/admin/*`). SystemAdmin şirket uç noktalarına erişemez; şirket kullanıcıları admin uçlarına erişemez.
@@ -205,20 +211,93 @@ Kullanıcı kararı (K-033): **kur dönüşümü yoktur, tüm faturalar ve harek
 ## 6. Cari hareket modeli
 
 - Tek tablo: `CariTransactions` — her hareketin ortak alanları (CariId, Type, Date, DueDate, DocumentNo, Description, DebitCredit, Amount, AmountTry, Currency, ExchangeRate, SourceType, SourceId).
-- Fatura kaydedilince faturaya bağlı **tek** hareket oluşturulur (`SourceType=Invoice`). Çek/senet detayları kendi tablolarında, hareketle 1-1 bağlıdır.
+- Fatura kaydedilince faturaya bağlı **tek** hareket oluşturulur (`SourceType=Invoice`); bu hareket sadece fatura üzerinden değişir (`/transactions` uçlarında `409 TRANSACTION_MANAGED_BY_INVOICE`).
+- Tahsilat, ödeme, çek, senet ve borç/alacak dekontu elle girilir (`SourceType=Manual`, `SourceId=Id`); yön türden gelir (`Domain/Transactions/TransactionRules`). Tahsilat/ödemede `PaymentMethod` (Nakit / Havale-EFT / Kredi kartı; K-064, kasa/banka hesabı yok).
+- Çek/senet detayı (no, banka, şube, keşideci/borçlu) `CariTransactionInstruments` tablosunda, hareketle 1-1 (EF owned type); vade hareketin `DueDate` alanıdır. Çekte no + banka + vade, senette no + vade zorunludur.
+- Uçlar: `POST/GET/PUT/DELETE /api/v1/transactions[/{id}]`; `GET /cariler/{id}/transactions` (yürüyen bakiye; sıra tarih, sonra oluşturulma; `descending=true` sadece gösterimi çevirir); `GET /cariler/{id}/balance?asOf=` (o gün dahil).
 - Bakiye hesaplaması her zaman hareketlerden yapılır (cari kartında bakiye kolonu tutulmaz; gerekirse ileride okuma modeli eklenir).
 - İndeks: `(CompanyId, CariId, Date)`.
-- Fatura/hareket silme: **soft delete** önerilir (Faz 3'te sorulacak); silinen kayıt bakiyeye girmez.
+- Fatura/hareket silme: **soft delete** (K-059); silinen kayıt bakiyeye girmez.
 
 ## 7. Devir tasarımı
 
-- `CarryOver`: CompanyId, CariId, Year (devrin açılış yılı, ör. 2027), Amount/AmountTry, DebitCredit, Source (`Calculated` | `Manual`), IsStale, CalculatedAt.
+- `CarryOver`: CompanyId, CariId, Year (devrin açılış yılı, ör. 2027), Amount/AmountTry, DebitCredit, Source (`Calculated` | `Manual`), IsStale, CalculatedAt, TransactionId. Cari + yıl başına tek kayıt (filtreli tekil indeks).
+- `CarryOverRun`: şirketin bir yıl için devri çalıştırdığını tutar (Year, RunAt, IsStale). "Devir yapıldı mı" ve hatırlatma (K-037) buradan okunur.
+- **Hesaplanan devir(Y)** = Y-01-01'den önceki tüm hareketlerin (elle devir hareketleri dahil) işaretli toplamı. Önceki devire dayanmaz; zincirde her yıl bağımsız ve doğru hesaplanır. Sıfır bakiyeye kayıt yazılmaz (K-066). Hesaplanan devir **hareket yazmaz**: bakiye zaten önceki hareketlerin toplamıdır, çift sayım olmaz.
+- **Elle devir** (önceki yıl verisi olmayan cari): `CariTransaction` olarak da yazılır (Type/SourceType = `CarryOver`, SourceId = devir Id, tarih Y-01-01, "Devir (açılış)"). Böylece bakiye ve ekstre onu içerir. Cari Y'den önce hareketi ya da daha eski devri varsa `409 CARRY_OVER_HAS_PRIOR_DATA`. Bu hareket hareket uçlarından değiştirilemez: `409 TRANSACTION_MANAGED_BY_CARRY_OVER`.
 - Ekstre(Y) = Devir(Y) + Y yılı hareketleri.
-- Y−1 veya öncesine tarihli bir hareket eklenir/değişir/silinirse `TransactionChangedEvent` → Y ve sonraki yılların `Calculated` devirleri `IsStale = true` olur.
-- Yeniden hesaplama Y'den başlayıp devir kaydı olan son yıla kadar zincirleme ilerler.
-- `Manual` devirlerin üzerine yazmak kullanıcı onayı gerektirir.
-- Eşzamanlılık: aynı şirket için aynı anda tek devir işlemi (`sp_getapplock` veya kilit tablosu).
-- Devir **sadece kullanıcı tetikleyince** çalışır (K-036); zamanlanmış devir işi yoktur. İşlem senkron çalışır (tek transaction); çok büyük şirketlerde süre uzarsa Hangfire'a taşınabilir.
+- **Güncel değil işareti** (K-065): `CarryOverStaleInterceptor` (SaveChanges, Tenant ile Audit arasında). Bakiyeyi etkileyen bir hareket değişikliği (ekle/sil, Date, CariId, AmountTry, DebitCredit) eski ve yeni tarihine göre daha sonraki yılların `Calculated` devirlerini ve `CarryOverRun`'larını `IsStale = true` yapar. Fatura düzenleme de hareketleri değiştirdiği için aynı yoldan işaretlenir.
+- **Devir yap / Yeniden hesapla** (`POST /carry-overs/{year}/run`): Y ve devri yapılmış sonraki yıllar sırayla, her yıl ayrı kaydedilerek hesaplanır (zincir). İdempotent.
+- `Manual` devir, hesaplanan değer sıfır değilse onaysız ezilmez. Çakışma olarak döner ve "güncel değil" kalır. `overwriteManual: true` ile hesaplanana çevrilir, elle devir hareketi silinir.
+- Eşzamanlılık: aynı şirket için tek devir işlemi. `sp_getapplock` (transaction kapsamlı, `Murekkep.CarryOver.{companyId}`); zaman aşımında `409 CARRY_OVER_IN_PROGRESS`.
+- Uçlar: `GET /carry-overs/status?year=`, `GET /carry-overs?year=&search=&page=&pageSize=`, `POST /carry-overs/{year}/run`, `PUT /carry-overs/manual`, `DELETE /carry-overs/{id}` (sadece elle devir; değilse `409 CARRY_OVER_NOT_MANUAL`).
+- Devir **sadece kullanıcı tetikleyince** çalışır (K-036); zamanlanmış devir işi yoktur. İşlem senkron çalışır (tek transaction); çok büyük şirketlerde süre uzarsa Hangfire'a taşınabilir. Geçerli yıl aralığı 2000 – (bu yıl + 1).
+- Ön yüz: `/panel/devir` (yıl seçimi, durum, liste, elle devir, çakışma onayı). Ana ekranda hatırlatma ve "güncel değil" bandı (`CarryOverReminder`).
+
+## 7.1 Cari ekstre
+
+- Veri modeli `StatementBuilder` (Application, saf; PDF'ten bağımsız test edilir). Devir satırı = Y-01-01 öncesi tüm hareketlerin bakiyesi + yıl içindeki elle devir hareketleri. Devir güncel olduğunda bu değer hesaplanan devirle (§7) aynıdır. Devir yapılmamış veya güncel değilse de ekstre doğru kalır.
+- Satırlar: tarih, belge no (fatura no, yoksa çek/senet no), tür, açıklama (sadece elle girilen harekette), vade, borç, alacak, yürüyen bakiye. Toplamlar devir satırını içerir; kapanış = toplam borç − toplam alacak.
+- Uçlar: `GET /cariler/{id}/statement?year=` (JSON), `&format=pdf` (PDF). Toplu: §9.
+- Okuma: `IStatementReadService` (Persistence). Toplu ZIP kapsamı (K-069): yıl içinde hareketi olan **veya** yıl başı bakiyesi sıfır olmayan cariler, ünvan sırasıyla.
+- PDF: QuestPDF (Community lisansı), A4 dikey. Font paketle gelen Lato'dur (sistem fontu kapalı; Türkçe karakterler her sunucuda aynı çıkar). Tutarlar `1.234,56`, bakiye `(B)`/`(A)`, para birimi TL. Başlıkta logo (varsa) + şirket bilgileri + cari kutusu; tablo başlığı her sayfada tekrar eder; altbilgide sayfa numarası. Bozuk logo ekstreyi engellemez, logosuz üretilir.
+
+## 7.2 Raporlar ve ana ekran (Faz 7)
+
+- Okuma: `IReportReadService` ve `IDashboardReadService` (Application'da arayüz, Persistence'ta `AsNoTracking` + projeksiyon). Kiracı ve silinmiş kayıt filtreleri her sorguda geçerli.
+- İade faturası tutarları raporlarda **eksi** yazılır ve toplamlardan düşülür. "KDV dahil" = fatura genel toplamı (`GrandTotal`); tevkifat ayrı sütundur, "cari tutarı" = genel toplam − tevkifat.
+- Uçlar (`/api/v1`, hepsi `CompanyUser`):
+
+| Uç | Rapor | Sayfalı |
+|---|---|---|
+| `GET /reports/cari-balances?asOf=&side=All\|Debit\|Credit&includeZero=&search=` | Cari bakiye listesi; `asOf` boşsa tüm hareketler (cari kartındaki bakiye) | evet |
+| `GET /reports/invoices?direction=&from=&to=&cariId=&kind=` | Fatura listesi (yön zorunlu) | evet |
+| `GET /reports/monthly?year=` | Aylık alış/satış özeti (12 ay) | hayır |
+| `GET /reports/vat?from=&to=` | KDV özeti: yön + oran; tevkifat yön toplamında | hayır |
+| `GET /reports/due?from=&to=&side=&kind=Invoice\|Cheque\|Note&cariId=` | Vade raporu; `daysLeft` bugüne göre (eksi = geçmiş) | evet |
+| `GET /reports/unit-prices?q=&direction=&from=&to=&cariId=` | Birim fiyat arama (K-072) | evet |
+| `GET /cariler/{id}/statement?year=&format=xlsx` | Cari ekstre Excel | — |
+| `GET /dashboard/summary` | Ana ekran özeti, tek istek | — |
+
+- Sayfalı rapor yanıtı `GetListResponse` alanları + `summary`; özet her zaman filtrelenmiş kümenin **tamamından** hesaplanır.
+- **Excel (K-071):** her rapor ucu `format=xlsx` ile `.xlsx` döner (ClosedXML, `IExcelReportWriter`, Infrastructure). Sayılar gerçek sayı hücresidir, başlıkta filtre bilgisi, başlık satırında otomatik filtre ve dondurulmuş bölme vardır. Excel'de sayfalama yoktur; 50.000 satırı aşan istek `400 REPORT_TOO_LARGE`.
+- **Birim fiyat arama:** `InvoiceLine.SearchText` (Türkçe kurallarla küçük harf, boşluk tekleştirilmiş) üzerinde `LIKE '%…%'`; arama metni de aynı normalize edilir. En az 2 karakter. İstatistikler (en düşük/yüksek, basit ortalama, son fiyat, toplam miktar) iade kalemleri hariç; birim fiyatlar iskonto öncesi. `SearchText` ikili karşılaştırma (`Latin1_General_100_BIN2`) kullanır; metin zaten normalize yazıldığı için sonuç aynıdır, tarama daha ucuzdur (Faz 10).
+- **Ana ekran:** toplam alacak/borç tüm hareketlerden (cari kartlarıyla aynı); bu ay = Europe/Istanbul takvim ayı; yaklaşan vadeler bugün…bugün+7 (bugün dahil), geçmiş vadeler bugün−30…bugün−1 (K-073), her listede ilk 10 kayıt + toplam adet; son 5 fatura fatura tarihi, sonra giriş sırasıyla; devir durumu `GetCarryOverStatusQuery` ile aynı.
+- Frontend `features/raporlar`: filtreler adres çubuğunda Türkçe parametrelerle tutulur (`yon`, `bas`, `bit`, `cari`, `tur`, `bakiye`, `kapsam`, `belge`, `ara`, `yil`, `sayfa`); ana ekran kartları filtreli rapora bağlanır. Tablolar mevcut sayfalarla aynı şekilde MUI `Table` (md+) / kart listesi (xs) ile yapıldı; DataGrid kullanılmadı. Birim fiyat arama menüde ayrı (`/panel/birim-fiyat`).
+
+### Yük ölçümü (Faz 10)
+
+`tests/load/run.sh`: k6 ile 20 eşzamanlı kullanıcı, 40 sn, ayrı `Murekkep_Load` veritabanı. Veri: 2 şirket; her birinde ~500 cari, 20.000 fatura, 60.000 kalem, 30.000 hareket. Geliştirme bilgisayarında, API + SQL Server + k6 aynı makinede ölçüldü; yayın sunucusunda yeniden ölçülmeli.
+
+| İstek | p95 önce | p95 sonra |
+|---|---|---|
+| Fatura listesi | 76 ms | 74 ms |
+| Cari ekstre (ekran) | 32 ms | 31 ms |
+| Cari ekstre (PDF) | 217 ms | 58 ms |
+| Ana ekran özeti | 552 ms | 264 ms |
+| Birim fiyat arama | 1.340 ms | 651 ms |
+| Vade raporu | 137 ms | 179 ms |
+
+"Sonra": `SearchText` ikili karşılaştırma + `CariTransactions (CompanyId, DueDate)` indeksi (`SearchAndDueIndexes`). Tek koşular karşılaştırıldı; küçük farklar ölçüm gürültüsüdür. Hata oranı %0. Betik sonunda en çok CPU harcayan sorguları (Query Store) da yazar.
+
+## 7.3 Hızlı ekleme: XML ve Excel (Faz 8)
+
+- Uçlar (`/api/v1`, hepsi `CompanyUser`, `ImportsController`):
+
+| Uç | Ne yapar |
+|---|---|
+| `POST /imports/invoice-xml/preview` (multipart `file`) | UBL-TR XML'i okur, **kaydetmeden** fatura taslağı + XML/hesaplanan toplamlar + notlar + uyarılar döner |
+| `GET /imports/cari-excel/template` | `Cari-Aktarim-Sablonu.xlsx` (başlıklar, zorunlu alanlarda `*`, metin biçimli hücreler, "Açıklama" sayfası) |
+| `POST /imports/cari-excel/preview` (multipart `file`) | Satırları ve satır bazlı hataları döner; kaydetmez |
+| `POST /imports/cari-excel/commit` `{ rows }` | Sunucuda tekrar doğrular; tek transaction, hepsi ya da hiçbiri (K-076). Hata → `400`, anahtarlar `rows[i].alan` |
+
+- **XML kaydı** ayrı uç değildir: taslak normal fatura formuna dolar, kayıt `POST /invoices` ile yapılır (`source: "Xml"`). İstekte `newCari` varsa (`cariId` boş) cari aynı transaction'da açılır (K-075); vergi numarası çakışırsa `409 CARI_TAX_NUMBER_EXISTS`.
+- **Güvenlik:** `DtdProcessing.Prohibit`, `XmlResolver = null`, `MaxCharactersFromEntities = 0`; DTD içeren dosya `422 INVOICE_XML_UNSAFE`. Dosya en fazla 5 MB (`413 INVOICE_XML_TOO_LARGE` / `CARI_EXCEL_TOO_LARGE`), sadece `.xml` / `.xlsx`. Excel en fazla 2.000 satır (`CARI_EXCEL_TOO_MANY_ROWS`, K-077).
+- **Yön:** `IADE`/`TEVKIFATIADE` → tür İade; yön = (biz satıcıyız) == (normal fatura) ? Satış : Alış. Cari karşı taraftır. Şirket vergi no hiçbir tarafta yoksa `422 INVOICE_XML_NOT_OURS`; para birimi TRY değilse `422 INVOICE_XML_CURRENCY`; okunamayan XML `422 INVOICE_XML_INVALID` (satır numarasıyla).
+- **Eşleme:** KDV `TaxTypeCode 0015`; tevkifat yüzdesi onda bire çevrilir (50 → 5/10); iskonto oranı XML tutarını birebir veriyorsa oran, vermiyorsa tutar olarak alınır; bilinmeyen birim kodu "Diğer" + birim adı = kod. Uyarı kodları: `CARI_NOT_FOUND`, `CARI_INACTIVE`, `ETTN_EXISTS`, `INVOICE_NO_EXISTS`, `TOTAL_MISMATCH` (fark > 0,01 ₺), `UNSUPPORTED_VAT_RATE`, `UNSUPPORTED_WITHHOLDING`, `UNKNOWN_UNIT`, `ROUNDED`.
+- **Excel okuma** (`ICariExcelFile`, ClosedXML, Infrastructure): başlık satırı ilk 10 satırda zorunlu sütunlarla bulunur; başlıklar Türkçe karakterden arındırılıp eş anlamlılarla eşlenir (sütun sırası serbest); boş satırlar atlanır; sayı olarak girilmiş 9 haneli vergi no başına 0 alır. Doğrulama `CariImportValidator`: cari kuralları + dosya içi tekrar + veritabanında kayıtlı vergi no (`EXISTS`).
+- **Saklama:** yüklenen dosyalar `StoredFile` olarak `ImportXml` / `ImportExcel` türüyle 30 gün tutulur (K-021).
+- Frontend `features/aktarim`: `/panel/faturalar/xml` (bırakma alanı → özet + uyarılar → `InvoiceForm` dolu) ve `/panel/cariler/excel` (md+ MUI X DataGrid hücre düzenleme, xs kart listesi + düzenleme diyaloğu). İstemci aynı kuralları zod ile anında uygular; "zaten kayıtlı" hatası sunucudan gelir ve değer değişince kalkar.
 
 ## 8. Dosya depolama
 
@@ -240,6 +319,9 @@ Kullanıcı kararı: sunucu diski, soyutlanmış.
 - `CleanupExpiredFilesJob` her gece süresi dolan dosyaları ve meta kayıtlarını siler.
 - Yedek: dosya deposu kök klasörü ve veritabanı **günlük** yedeklenir (bkz. §13).
 - Resmi PDF yükleme doğrulaması: uzantı `.pdf`, içerik `%PDF-` ile başlar, en fazla 10 MB.
+- **Şirket logosu** (K-068): `PUT/GET/DELETE /company/logo`, PNG veya JPG (içerik imzasıyla), en fazla 1 MB. `StoredFileKind.CompanyLogo`, kalıcı, yol `{companyId}/sirket/logo-{guid}.{png|jpg}`. `Company.LogoFileId` ile bağlı; değiştirilen veya kaldırılan logo diskten silinir.
+- **Dosya adları** (`Domain/Files/FileNames`): yüklenen ad sadece gösterim için temizlenir (yol parçaları, `..`, yasak karakterler atılır; Türkçe korunur). Üretilen dosyalarda ad ASCII'ye çevrilir: `Ekstre-2026-Cag-Gida-Ltd.pdf`, `Ekstreler-2026-{sirket}.zip`.
+- **İndirme:** `GET /files/{id}` kiracı filtresiyle çalışır; başka şirketin dosyası ya da süresi dolmuş dosya `404` döner. Tekli ekstre PDF'i istek anında üretilir ve depoya yazılmaz (her istekte güncel). Toplu ZIP `zip` türünde 7 gün saklanır.
 - İleride bulut: aynı arayüzle `S3FileStorage` / `AzureBlobFileStorage`; yerel testte MinIO.
 
 ## 9. Arka plan işleri (Hangfire, MSSQL depolama)
@@ -247,21 +329,45 @@ Kullanıcı kararı: sunucu diski, soyutlanmış.
 | İş | Tetikleyici |
 |---|---|
 | `ExportStatementsZipJob` | Kullanıcı toplu ekstre istediğinde |
-| `SendMailJob` | Kullanıcı mail gönderdiğinde (3 deneme) |
+| `SendMailJob` | Kullanıcı fatura/ekstre maili gönderdiğinde (3 deneme: hemen, 1 dk, 5 dk) |
 | `CleanupExpiredFilesJob` | Her gece |
 
-- Hangfire paneli sadece `SystemAdmin` için, `/admin/jobs` altında.
-- Uzun işlerin durumu `ExportJob` tablosundan `GET /exports/{id}` ile sorgulanır (web ve mobil için ortak; websocket gerekmez).
+- Kurulum `InfrastructureServiceRegistration`'da: MSSQL depolama (şema `HangFire`, ilk açılışta kurulur), 2–4 worker. `BackgroundJobs:Mode=Inline` (entegrasyon testleri) Hangfire kurmaz; iş aynı süreçte, ayrı DI kapsamında hemen çalışır. E2E gerçek Hangfire ile çalışır.
+- İşler kullanıcısız çalışır: kiracı iş parametresinden `JobTenantContext`'e verilir, `ICurrentUser.CompanyId` onu döner (kiracı filtresi ve `TenantInterceptor` aynen işler).
+- `ExportStatementsZipJob` (kodda `StatementsZipJob` → `BuildStatementsZipCommand`): `ExportJobs` tablosunda `Queued → Running → Completed | Failed`, ilerleme `Processed/Total`. Aynı yıl için bekleyen/çalışan iş varsa yenisi açılmaz. Hata ayrıntısı loga yazılır, kullanıcıya genel mesaj döner; otomatik yeniden deneme yoktur, kullanıcı "Tekrar dene" der.
+- `CleanupExpiredFilesJob`: `BackgroundJobs:CleanupCron` (varsayılan `0 3 * * *`, Europe/Istanbul), 2 yeniden deneme.
+- Hangfire paneli sadece `SystemAdmin` için, `/admin/jobs` altında. **Faz 10'a bırakıldı**: panel cookie ile kimlik ister, access token bellekte olduğu için ayrı bir yetkilendirme gerekir.
+- Uzun işlerin durumu `ExportJob` tablosundan `GET /exports/{id}` ile sorgulanır (web ve mobil için ortak; websocket gerekmez). Başlatma: `POST /exports/statements-zip {year}` → `202`. Web istemcisi 1,5 sn'de bir sorar; iş bitince sorgu durur.
 
 ## 10. Mail
 
-- MailKit ile SMTP (SSL/STARTTLS seçimi).
-- SMTP şifresi ASP.NET Core **Data Protection** ile şifrelenir (`ISecretProtector`); anahtarlar veritabanında/kalıcı klasörde saklanır, yoksa yeniden başlatmada şifreler çözülemez.
-- Şablon motoru: basit `{{Alan}}` yer tutucuları; değerler HTML-encode edilir (enjeksiyon engeli). Bilinmeyen yer tutucu kaydederken doğrulama hatası verir.
-- Gönderim arka planda; sonuç `MailLogs` tablosuna.
+**Şirket maili (Faz 9)**: fatura ve ekstreler şirketin kendi SMTP hesabından gönderilir (01-PROJE-TANIMI.md §11).
+
+- **Ayarlar** (`MailSettings`, şirket başına bir satır): Host, Port, Security (`None | SslOnConnect | StartTls`), Username, şifreli Password, FromName (boşsa şirket ünvanı), FromAddress, `BccSelfByDefault` (K-080). Şifre API yanıtında hiç dönmez (`hasPassword` döner); kaydederken boş bırakılırsa eskisi korunur, kullanıcı adı silinirse şifre de silinir.
+- **Şifreleme**: ASP.NET Core Data Protection (`ISecretProtector`, amaç `Murekkep.MailSettings.Password.v1`, uygulama adı `Murekkep`). Anahtar halkası `DataProtection:KeysPath` klasöründe (varsayılan `{FileStorage:RootPath}/_keys`) tutulur. **Bu klasör yedeklenmelidir**; kaybolursa kayıtlı SMTP şifreleri çözülemez, kullanıcı şifreyi yeniden girer (`422 MAIL_PASSWORD_UNREADABLE`).
+- **SMTP hedef kısıtı (SSRF)**: `CompanyMail` ayarları. Port sadece `AllowedPorts` (25, 465, 587, 2525); sunucu adı çözülür ve özel/yerel ağ adresleri (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, IPv6 karşılıkları) reddedilir. Geliştirmede ve testte `AllowAnyPort`/`AllowPrivateNetwork` açıktır (Mailpit 1025). Not: kontrol ile bağlantı arasında DNS yeniden bağlama (rebinding) riski kalır; Faz 10'da çıkış güvenlik duvarıyla kapatılır.
+- **Şablonlar** (`MailTemplate`, şirket başına tür başına bir satır: `Invoice`, `Statement`, `Signature`): kayıt yoksa koddaki varsayılan metin kullanılır; "Varsayılana dön" satırı siler. Düzenleyici TipTap (K-078); gövde sunucuda `HtmlSanitizer` ile temizlenir (p, br, strong, em, u, s, a, listeler, blockquote, h2/h3, img, span, div; http/https/mailto; stil yok).
+- **Yer tutucular** `{{Alan}}` (büyük/küçük harf ve boşluk duyarsız):
+
+  | Şablon | Yer tutucular |
+  |---|---|
+  | Fatura | CariUnvan, FaturaNo, FaturaTarihi, VadeTarihi, GenelToplam, SirketUnvan, SirketLogo |
+  | Ekstre | CariUnvan, Yil, Bakiye, SirketUnvan, SirketLogo |
+  | İmza | SirketUnvan, SirketLogo |
+  | Konu | gövdedekiler, SirketLogo hariç (düz metin) |
+
+  Değerler HTML-encode edilir (yalnızca `< > & " '`; Türkçe harfler olduğu gibi). Bilinmeyen yer tutucu şablon kaydında ve gönderimde `400` doğrulama hatasıdır. `{{SirketLogo}}` gönderimde `<img src="cid:sirket-logo">` olur ve logo maile gömülü (inline) eklenir; logo yoksa boş kalır.
+- **Gönderim akışı**: `GET .../mail-draft` taslak döner (alıcı carinin e-postası, şablon + imza doldurulmuş, `{{SirketLogo}}` henüz yer tutucu, ek adı, kalan hak). Kullanıcı düzenler → `POST .../send-mail` → `MailLog (Queued)` + `SendMailJob` → `202`. İş, ekleri gönderim anında üretir/okur (fatura: resmi PDF baytları aynen, K-024; ekstre: o yılın ekstre PDF'i). Geçici hatada (bağlantı, zaman aşımı, 4xx SMTP) `Retrying`, en fazla 3 deneme; kalıcı hatada (kimlik doğrulama, reddedilen alıcı) veya 3. denemeden sonra `Failed` ve Türkçe hata mesajı.
+- **Test maili** (`POST /mail/settings/test`): formdaki (kaydedilmemiş) ayarlarla eşzamanlı gönderir; hata `422 MAIL_SEND_FAILED` ve `Failed` log.
+- **Günlük sınır** (K-079): şirket başına 200 mail (test mailleri dahil), İstanbul gününe göre; aşımda `429 MAIL_DAILY_LIMIT`. Tek gönderimde en fazla 10 alıcı.
+- **Uç noktalar**: `GET/PUT /mail/settings`, `POST /mail/settings/test`, `GET /mail/templates`, `PUT/DELETE /mail/templates/{kind}`, `GET /mail/logs?kind&status&invoiceId&cariId&page&pageSize`, `GET /invoices/{id}/mail-draft`, `POST /invoices/{id}/send-mail`, `GET /cariler/{id}/statement/mail-draft?year`, `POST /cariler/{id}/statement/send-mail`.
+- **Hata kodları**: `OFFICIAL_PDF_REQUIRED` (422), `MAIL_SETTINGS_REQUIRED` (422), `MAIL_SEND_FAILED` (422), `MAIL_PASSWORD_UNREADABLE` (422), `MAIL_DAILY_LIMIT` (429).
+- **Frontend**: `features/mail` — `/panel/mail` (SMTP ayarları, şablonlar ve imza, gönderim geçmişi sekmeleri), `SendMailDialog` (fatura detayı ve cari detayından; düzenleyici ilk açılışta yüklenen ayrı `editor` parçasında).
+
+**Sistem mailleri**
+- MailKit ile SMTP (SSL/STARTTLS seçimi), `Core.Mailing`.
 - **Sistem mailleri** (şifre sıfırlama) `SystemEmailSender` ile uygulamanın kendi SMTP hesabından gider; ayarlar ortam değişkeninden (K-025). Domain kullanılırsa SPF/DKIM kaydı yapılır.
 - Şifre sıfırlama token'ı: rastgele, veritabanında özeti saklanır, **tek kullanımlık**, 30 dk geçerli; kullanılınca security stamp yenilenir (tüm oturumlar düşer). "Bu e-posta kayıtlı mı?" bilgisi sızdırılmaz (her zaman aynı yanıt).
-- Fatura mailinin eki faturaya yüklenmiş resmi PDF'tir; yoksa `422 OFFICIAL_PDF_REQUIRED` (K-024).
 
 ## 11. API tasarım ilkeleri (mobil uyumluluk)
 

@@ -49,12 +49,48 @@ jobs:
   frontend:
     name: Frontend (lint + test + build + e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: web
+    # E2E gerçek API + ayrı test veritabanıyla çalışır (playwright.config.ts API'yi kendisi başlatır).
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2025-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: "Express"
+          MSSQL_SA_PASSWORD: "E2e_Ci_Sifresi_123!"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'E2e_Ci_Sifresi_123!' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+      # Mail E2E'si (Faz 9) şirket SMTP'si olarak Mailpit'e gönderir ve API'sinden doğrular.
+      mailpit:
+        image: axllent/mailpit:latest
+        env:
+          MP_SMTP_AUTH_ACCEPT_ANY: "1"
+          MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      E2E_CONNECTION_STRING: "Server=localhost,1433;Database=Murekkep_E2E;User Id=sa;Password=E2e_Ci_Sifresi_123!;TrustServerCertificate=True;Encrypt=True"
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Araçları geri yükle (dotnet-ef)
+        run: dotnet tool restore
 
       - uses: actions/setup-node@v4
         with:

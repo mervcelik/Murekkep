@@ -19,5 +19,17 @@ services:
       retries: 10
       start_period: 20s
 
+  # Geliştirmede sistem maillerini yakalar (gerçekten gönderilmez). Arayüz: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: murekkep-mailpit
+    environment:
+      # Şirket SMTP ayarlarını kullanıcı adı/şifreyle denemek için (geliştirme): her kimlik kabul edilir.
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
 volumes:
   mssql-data:

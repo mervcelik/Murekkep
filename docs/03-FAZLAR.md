@@ -4,17 +4,17 @@
 
 | Faz | Başlık | Durum |
 |---|---|---|
-| 0 | Altyapı ve proje iskeleti | ◐ Devam ediyor |
-| 1 | Tanıtım sayfası, kimlik doğrulama ve admin paneli (şirket/kullanıcı yönetimi) | ☐ |
-| 2 | Cari kartlar | ☐ |
-| 3 | Faturalar (alış/satış/iade, kalemler, notlar) | ☐ |
-| 4 | Diğer cari hareketler ve bakiye | ☐ |
-| 5 | Dönem sonu devir | ☐ |
-| 6 | PDF, cari ekstre, toplu ZIP, dosya depolama | ☐ |
-| 7 | Raporlar, birim fiyat arama ve ana ekran özeti | ☐ |
-| 8 | Hızlı ekleme: e-Arşiv XML ve Excel cari aktarımı | ☐ |
-| 9 | Mail sistemi | ☐ |
-| 10 | Sertleştirme, uçtan uca testler, yayına hazırlık | ☐ |
+| 0 | Altyapı ve proje iskeleti | ☑ Tamamlandı (2026-12-08) |
+| 1 | Tanıtım sayfası, kimlik doğrulama ve admin paneli (şirket/kullanıcı yönetimi) | ☑ Tamamlandı (2026-12-08) |
+| 2 | Cari kartlar | ☑ Tamamlandı (2026-12-08) |
+| 3 | Faturalar (alış/satış/iade, kalemler, notlar) | ☑ Tamamlandı (2026-12-17) |
+| 4 | Diğer cari hareketler ve bakiye | ☑ Tamamlandı (2026-12-17) |
+| 5 | Dönem sonu devir | ☑ Tamamlandı (2026-12-17) |
+| 6 | PDF, cari ekstre, toplu ZIP, dosya depolama | ☑ Tamamlandı (2026-12-17) |
+| 7 | Raporlar, birim fiyat arama ve ana ekran özeti | ☑ Tamamlandı (2026-12-21) |
+| 8 | Hızlı ekleme: e-Arşiv XML ve Excel cari aktarımı | ☑ Tamamlandı (2026-12-21) |
+| 9 | Mail sistemi | ☑ Tamamlandı (2026-12-22) |
+| 10 | Sertleştirme, uçtan uca testler, yayına hazırlık | ◐ Devam ediyor (yayından bağımsız işler; yayın ertelendi, K-083) |
 
 Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testler geçti + kullanıcı onayladı)
 
@@ -137,8 +137,9 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 1. Aynı şirkette aynı vergi numarasıyla ikinci cari engellensin mi? (öneri: evet, veritabanında benzersiz indeks; XML eşleştirmesi buna dayanır)
 2. Cariye "tür" alanı (müşteri/tedarikçi) eklensin mi? (metinde yok; öneri: hayır, cari her iki yönde çalışır; filtre hareketlerden yapılır)
 3. Birden fazla e-posta adresi (ör. muhasebe@, satin@) desteklensin mi? (öneri: evet, virgülle ayrılmış liste — mail gönderiminde işe yarar)
+> Cevaplar: K-055 (engellenir), K-056 (tür alanı yok), K-057 (tek e-posta).
 
-**Backend:** `Cari` entity (Ünvan*, VergiNo*, VergiDairesi, Emails, Telefon, Adres, İl, İlçe, YetkiliKisi, Not, IsActive, Currency=TRY), CRUD + arama (ünvan/vergi no, Türkçe duyarsız: kolon collation `Turkish_100_CI_AI`), sayfalama, pasifleştirme (hareketi olan cari silinemez).
+**Backend:** `Cari` entity (Ünvan*, VergiNo*, VergiDairesi, Email (tek adres, K-057), Telefon, Adres, İl, İlçe, YetkiliKisi, Not, IsActive, Currency=TRY), CRUD + arama (ünvan/vergi no, Türkçe duyarsız: kolon collation `Turkish_100_CI_AI`), sayfalama, pasifleştirme (hareketi olan cari silinemez).
 **Frontend:** `features/cariler`: liste (arama, sayfalama, xs'de kart görünümü), ekle/düzenle formu, detay sayfası (bakiye ve hareketler sekmesi Faz 4'te dolacak).
 
 **Testler**
@@ -157,6 +158,7 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 3. Kalemde iskonto: oran mı tutar mı, ikisi de mi? (öneri: ikisi de, kullanıcı seçer)
 4. Fatura numarası otomatik mi üretilsin (satış için), yoksa her zaman elle mi? (öneri: elle — resmi fatura başka sistemde kesiliyor, numara oradan gelir)
 5. Birim listesi: sabit liste mi (UBL birim kodları: C62 Adet, KGM Kg, HUR Saat…), serbest metin mi? (öneri: sabit liste + "Diğer")
+> Cevaplar: K-058 (tevkifat var, ÖTV yok), K-059 (yumuşak silme), K-060 (iskonto oran veya tutar), K-061 (fatura no elle), K-062 (sabit birim listesi + Diğer).
 
 **Backend**
 - `Invoice`, `InvoiceLine`, `InvoiceNote`; hesaplama servisi (`02-MIMARI.md` §5)
@@ -184,9 +186,9 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 **Başlamadan sorulacaklar**
 > Verilmiş karar: çek ve senet sade tutulur — hareket olarak girilir (no, banka, vade), portföy/durum takibi yok (K-035).
 
-1. Kasa/banka hesapları ayrı takip edilsin mi? (metinde yok — yeni; öneri: hayır, sadece ödeme şekli alanı)
+1. ~~Kasa/banka hesapları ayrı takip edilsin mi?~~ → Hayır, sadece ödeme şekli alanı (K-064)
 
-**Backend:** Tahsilat, Ödeme (ödeme şekli: Nakit / Banka dekontu – Havale/EFT / Kredi kartı), Alınan/Verilen Çek, Alınan/Verilen Senet, Borç/Alacak Dekontu uç noktaları (`01-PROJE-TANIMI.md` §5). Cari bakiye sorgusu (tarih itibarıyla), cari hareket listesi (yürüyen bakiye ile).
+**Backend:** Tahsilat, Ödeme (ödeme şekli: Nakit / Banka dekontu – Havale/EFT / Kredi kartı), Alınan/Verilen Çek, Alınan/Verilen Senet, Borç/Alacak Dekontu uç noktaları (`01-PROJE-TANIMI.md` §5). Cari bakiye sorgusu (tarih itibarıyla), cari hareket listesi (yürüyen bakiye ile). `CariBusinessRules.EnsureCanBeDeletedAsync` Faz 3'te dolduruldu (hareketi olan cari silinemez → `409 CARI_HAS_TRANSACTIONS`); Faz 4'te eklenen hareket türleri de aynı `CariTransactions` tablosuna yazıldığı için kural ek iş gerektirmez. Faz 3'teki sade hareket listesi (`GET /cariler/{id}/transactions`) yürüyen bakiye ile genişletilir.
 **Frontend:** `features/hareketler`: her tür için form (ortak bileşen + türe özel alanlar), cari detayında "Hareketler" sekmesi (yürüyen bakiye, B/A gösterimi), hızlı "Tahsilat al / Ödeme yap" düğmeleri.
 
 **Testler**
@@ -202,9 +204,9 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 **Başlamadan sorulacaklar**
 > Verilmiş kararlar: devir sadece manuel; otomatik 1 Ocak devri yok (K-036). Devri yapılmamış yıl için hatırlatma gösterilir (K-037).
 
-1. Eski yıla hareket girilince devir: (a) "güncel değil" uyarısı + kullanıcı "Yeniden hesapla" der, (b) otomatik anında yeniden hesaplanır. (öneri: (a) — kullanıcı neyin değiştiğini görür, beklenmedik bakiye değişimi olmaz; eksi: kullanıcı unutabilir, bu yüzden uyarı her ekstrede görünür)
-2. Bakiyesi sıfır olan cariler için devir kaydı oluşturulsun mu? (öneri: hayır)
-3. Dönem kilidi (eski yıla kayıt girmeyi kapatma) istenir mi? (metinde yok — yeni; öneri: v1'de hayır)
+1. ~~Eski yıla hareket girilince devir ne olsun?~~ → "Güncel değil" uyarısı + "Yeniden hesapla" (K-065)
+2. ~~Bakiyesi sıfır olan cariler için devir kaydı?~~ → Hayır (K-066)
+3. ~~Dönem kilidi?~~ → v1'de yok (K-067)
 
 **Backend:** `CarryOver` entity, `RunCarryOverCommand(year)` (idempotent, şirket kilidi), `RecalculateCarryOverCommand(year)` (zincirleme), `SetManualCarryOverCommand(cariId, year, amount, dc)`, `TransactionChangedEvent` → `IsStale` işaretleme, `GetCarryOverStatusQuery(year)` (devir yapıldı mı, güncel mi). Arka plan işi yok.
 **Frontend:** `features/devir`: yıl seçimi, "Devir yap", güncel olmayan devirler için uyarı bandı + "Yeniden hesapla", elle devir girişi tablosu (önceki yıl verisi olmayan cariler için); **devir hatırlatması** (K-037): girişten sonra ve ekstre ekranında "{yıl} devri henüz yapılmadı" uyarısı + "Devir yap" düğmesi.
@@ -230,8 +232,8 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 **Başlamadan sorulacaklar**
 > Verilmiş kararlar: saklama süreleri 7/30 gün, resmi PDF kalıcı, günlük yedek (K-021); sistem fatura PDF'i üretmez (K-024).
 
-1. PDF başlığında şirket logosu olsun mu? (metinde yok — yeni; öneri: evet, şirket ayarlarından yüklenir; resmi görünüme katkı)
-2. ZIP içinde sadece hareketi veya bakiyesi olan cariler mi, tüm cariler mi? (öneri: o yıl devri veya hareketi olanlar)
+1. ~~PDF başlığında şirket logosu olsun mu?~~ → **Cevaplandı: K-068** (evet, şirket ayarlarından)
+2. ~~ZIP içinde hangi cariler?~~ → **Cevaplandı: K-069** (o yıl devri veya hareketi olanlar)
 
 **Backend:** `IFileStorage` + `LocalFileStorage`, `StoredFile`, `GET /files/{id}` (kiracı kontrolü), QuestPDF `CariStatementDocument` (A4, Türkçe karakterler için gömülü font), `GET /cariler/{id}/statement?year=2026&format=pdf`, `POST /exports/statements-zip {year}` → `ExportJob` + Hangfire → `GET /exports/{id}` durum + indirme, `CleanupExpiredFilesJob` (K-021 saklama tablosu, `02-MIMARI.md` §8).
 **Frontend:** Ekstre ekranında "PDF indir"; "Tüm ekstreleri indir (ZIP)" → ilerleme göstergesi (polling) → hazır olunca indir.
@@ -247,11 +249,11 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 ## Faz 7 — Raporlar, birim fiyat arama ve ana ekran özeti
 
 **Başlamadan sorulacaklar**
-1. `01-PROJE-TANIMI.md` §9'daki önerilen rapor listesi onaylanıyor mu? Eklenecek/çıkarılacak var mı?
-2. Raporlar Excel'e aktarılabilsin mi? (metinde yok — yeni; öneri: evet, ClosedXML ile sunucu tarafında; MUI DataGrid'in Excel dışa aktarımı ücretli)
+1. ~~Rapor listesi onaylanıyor mu?~~ → **Cevaplandı: K-070** (7 rapor onaylandı)
+2. ~~Raporlar Excel'e aktarılabilsin mi?~~ → **Cevaplandı: K-071** (evet, ClosedXML)
 > Verilmiş karar: ana ekranda satış/alış kartları KDV hariç ve KDV dahil tutarı birlikte gösterir (K-041).
 
-3. Birim fiyat aramasında eşleşme: "içerir" araması mı, tam metin araması (MSSQL Full-Text) mı? (öneri: v1'de `LIKE '%…%'` + normalize kolon; veri büyürse Full-Text)
+3. ~~Birim fiyat araması eşleşmesi?~~ → **Cevaplandı: K-072** (içerir + normalize kolon)
 
 **Backend:** Her rapor bir Query handler (salt okunur, `AsNoTracking`, projeksiyonla); `GET /reports/{rapor}?…`; birim fiyat arama uç noktası (sonuç + özet istatistikler); **`GET /dashboard/summary`** (`IDashboardReadService`: toplam alacak/borç, bu ay satış/alış — her biri için KDV hariç, KDV ve KDV dahil, 7 gün içinde vadesi gelenler + geçmiş vadeliler, son 5 fatura, devir durumu) — tek istekte.
 **Frontend:** `features/panel`: Faz 1'deki iskelete özet kartları, vadesi yaklaşanlar ve son faturalar listeleri; kartlardan ilgili rapora bağlantı; xs'de kartlar alt alta. `features/raporlar`: rapor menüsü, filtre paneli, tablo (md+ DataGrid, xs kart), özet kartları; birim fiyat arama sayfası (arama kutusu, filtreler, min/maks/ortalama/son fiyat kartları).
@@ -268,11 +270,11 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 ## Faz 8 — Hızlı ekleme: e-Arşiv XML ve Excel
 
 **Başlamadan sorulacaklar**
-1. Kullanıcıdan gerçek (kişisel bilgileri silinmiş) örnek e-Arşiv ve e-Fatura XML dosyaları iste — test fixture'ı olarak kullanılacak.
-2. Tek seferde tek XML mi, çoklu XML/ZIP yükleme mi? (öneri: v1'de tek XML; her biri ayrı onay formu gerektiriyor)
-3. XML'de eşleşen cari yoksa: formda "yeni cari" bilgileri dolu gelsin ve fatura kaydedilirken cari de oluşturulsun mu? (öneri: evet, tek onayla)
-4. Excel'de hatalı satırlar varken kısmi kayıt: (a) hepsi ya da hiçbiri, (b) sadece geçerli satırlar. (öneri: (a) — metin "onaylayacak ve kayıt için bilgiler API'ye gidecek" diyor; ekranda hatalar zaten düzeltiliyor)
-5. Excel'de en fazla kaç satır? (öneri: 2.000)
+1. ~~Kullanıcıdan gerçek (kişisel bilgileri silinmiş) örnek e-Arşiv ve e-Fatura XML dosyaları iste — test fixture'ı olarak kullanılacak.~~ → bir gerçek e-Arşiv örneği geldi; kişisel bilgiler değiştirilerek `tests/shared/einvoice/earsiv-satis-gercek.xml` yapıldı. Diğer senaryolar (alış, tevkifat, iade, döviz, bozuk, XXE) UBL-TR yapısına göre elle hazırlandı.
+2. ~~Tek seferde tek XML mi, çoklu XML/ZIP yükleme mi? (öneri: v1'de tek XML; her biri ayrı onay formu gerektiriyor)~~ → **K-074**
+3. ~~XML'de eşleşen cari yoksa: formda "yeni cari" bilgileri dolu gelsin ve fatura kaydedilirken cari de oluşturulsun mu? (öneri: evet, tek onayla)~~ → **K-075**
+4. ~~Excel'de hatalı satırlar varken kısmi kayıt: (a) hepsi ya da hiçbiri, (b) sadece geçerli satırlar. (öneri: (a) — metin "onaylayacak ve kayıt için bilgiler API'ye gidecek" diyor; ekranda hatalar zaten düzeltiliyor)~~ → **K-076**
+5. ~~Excel'de en fazla kaç satır? (öneri: 2.000)~~ → **K-077**
 
 **Backend**
 - `UblTrInvoiceParser`: UBL-TR 2.1 `Invoice`; okunacaklar: `cbc:ID`, `cbc:UUID` (ETTN), `cbc:IssueDate`, `cbc:InvoiceTypeCode`, `cbc:DocumentCurrencyCode`, satıcı/alıcı taraf (VKN/TCKN `schemeID`, ünvan veya ad-soyad, vergi dairesi, adres, e-posta), `cac:InvoiceLine` (miktar + `unitCode`, birim fiyat, ürün adı, iskonto, KDV oranı/tutarı, tevkifat), `cac:LegalMonetaryTotal`, `cbc:Note`
@@ -296,9 +298,9 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 ## Faz 9 — Mail sistemi
 
 **Başlamadan sorulacaklar**
-1. İmza ve şablon düzenleyici: zengin metin (TipTap gibi) mi, düz metin + basit HTML mi? (öneri: TipTap — kalın, link, logo; çıktı sunucuda HTML sanitize edilir)
-2. Şirket başına günlük gönderim limiti olsun mu? (metinde yok — yeni; öneri: evet, kötüye kullanıma karşı, ör. günde 200; limit admin panelinden değil koddan)
-3. Gönderilen maile CC/BCC olarak şirketin kendisi otomatik eklensin mi? (öneri: isteğe bağlı kutucuk)
+1. ~~İmza ve şablon düzenleyici: zengin metin (TipTap gibi) mi, düz metin + basit HTML mi? (öneri: TipTap — kalın, link, logo; çıktı sunucuda HTML sanitize edilir)~~ → **K-078**
+2. ~~Şirket başına günlük gönderim limiti olsun mu? (metinde yok — yeni; öneri: evet, kötüye kullanıma karşı, ör. günde 200; limit admin panelinden değil koddan)~~ → **K-079**
+3. ~~Gönderilen maile CC/BCC olarak şirketin kendisi otomatik eklensin mi? (öneri: isteğe bağlı kutucuk)~~ → **K-080**
 > Verilmiş karar: fatura mailinin eki sadece yüklenmiş resmi PDF'tir (K-024).
 
 **Backend:** `MailSettings` (Host, Port, Security, Username, ŞifreliPassword, FromName, FromAddress) — şirket kullanıcıları yönetir; `POST /mail/settings/test`; `MailTemplate` (Tür: Fatura/Ekstre, Konu, Gövde, İmza); `POST /invoices/{id}/send-mail` (resmi PDF yoksa `422 OFFICIAL_PDF_REQUIRED`), `POST /cariler/{id}/statement/send-mail {year}` → önizleme ucu + gönder ucu; `SendMailJob` (3 deneme, üstel bekleme); `MailLogs` listesi.
@@ -310,19 +312,22 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 - Frontend: yer tutucu ekleme, önizleme, gönderim diyaloğu doğrulama
 **Kabul:** Mailpit'te fatura ve ekstre mailleri imzalı ve ekli olarak görülüyor.
 
+**Yapılanlar (2026-12-21):** yukarıdaki iş listesi tamam; ayrıntı `02-MIMARI.md` §10. Faz kapanışında onaylanan ek kararlar (K-081, K-082): SMTP hedef kısıtı (port listesi + özel ağ engeli, SSRF), test maillerinin günlük 200'e sayılması, yeniden deneme aralıkları (1 dk, 5 dk), taslağa imzanın eklenmesi, logonun `{{SirketLogo}}` ile gömülü resim olarak eklenmesi. E2E: `e2e/mail.spec.ts` (geliştirme Mailpit'i; CI'a Mailpit servisi eklendi).
+
 ---
 
 ## Faz 10 — Sertleştirme, uçtan uca testler, yayına hazırlık
 
 **Başlamadan sorulacaklar**
-> Verilmiş karar: günlük yedek (K-021). Yayın ortamı bu fazda seçilecek (K-028).
+> Verilmiş karar: günlük yedek (K-021). **Yayın ertelendi (K-083):** 1–4. sorular ve dağıtım, kurulum, yedek işleri kullanıcı yayınlamak isteyene kadar bekler.
+> Sunucu konumu da sorulacak: yurt dışındaki sunucu KVKK m.9 kapsamında yurt dışına aktarım sayılabilir.
 
 1. **AS-8 — Yayın ortamı:** `02-MIMARI.md` §13'teki üç adayı (Linux VPS + Docker, Windows sunucu + IIS, Azure) artı/eksi ve **güncel aylık maliyetleriyle** yeniden sun; fiyatları o gün sağlayıcı sitesinden kontrol et. (öneri: Linux VPS + Docker, 4 GB ile başla)
 2. SQL Server sürümü: Express 2025 (ücretsiz; 50 GB/veritabanı, ~1,4 GB tampon bellek, SQL Agent yok) mi, Standard (lisanslı) mı, Azure SQL mi? (öneri: Express ile başla, boyut ve bellek izlenir; sınıra yaklaşınca yükselt)
 3. Sunucu düzeni: API, web ve SQL Server aynı sunucuda mı, veritabanı ayrı mı? (öneri: başlangıçta aynı sunucu; yük artınca ayır)
 4. Yedek saklama süresi ve yeri: günlük tam yedek kaç gün tutulsun, sunucu dışına kopyalansın mı? (öneri: 30 gün, sunucu dışına kopya şart)
 5. KVKK: aydınlatma metni, açık rıza ve "verilerimi indir/sil" talepleri nasıl karşılanacak? (metinde yok; yasal gereklilik — kullanıcıyla netleştir)
-6. Denetim günlüğü (kim neyi ne zaman değiştirdi, eski/yeni değer) istenir mi? (metinde yok — yeni)
+6. ~~Denetim günlüğü (kim neyi ne zaman değiştirdi, eski/yeni değer) istenir mi? (metinde yok — yeni)~~ → **K-084**
 
 **İşler**
 - Güvenlik başlıkları (HSTS, CSP, X-Content-Type-Options), CORS beyaz listesi, tüm sırlar ortam değişkeninden, Data Protection anahtarlarının kalıcılığı
@@ -351,3 +356,8 @@ Durum değerleri: ☐ Başlamadı · ◐ Devam ediyor · ☑ Tamamlandı (testle
 - Yedek: alınan yedek boş bir veritabanına geri yüklenip uygulama ona bağlanabiliyor
 
 **Kabul:** Tüm E2E senaryoları yeşil; güvenlik taramasında yüksek seviye bulgu yok; seçilen ortama deneme kurulumu yapıldı ve yedekten geri yükleme denendi.
+
+**Yayından bağımsız kısım (2026-12-22)**
+- Bitti: güvenlik başlıkları, CORS, IDOR ve token testleri, 7 kritik E2E akışı (`web/e2e/kritik.spec.ts`, `kimlik.spec.ts`), indeks incelemesi, k6 yük ölçümü (`02-MIMARI.md` §7.2), OWASP ZAP taraması (`tests/security/zap.sh`).
+- Taramanın ortaya çıkardığı ve düzeltilen hatalar (`ScanFindingsTests`): aynı anda gelen aynı numaralı faturalar 500 yerine `409` döner (bütün benzersiz indeksler için geçerli); tutar sütununa sığmayan kalem 500 yerine `400`; fontta olmayan karakter (emoji, bozuk kodlama) ekstre PDF'ini engellemez.
+- Yayına kalanlar: sorular 1–5, dağıtım, `docs/KURULUM.md`, yedek ve geri yükleme provası, izleme, yeniden başlatma testleri, yayın sunucusunda yük ölçümünün tekrarı.

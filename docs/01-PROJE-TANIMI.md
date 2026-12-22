@@ -25,7 +25,8 @@ Kapsam dışı (v1): resmi fatura kesme, GİB entegrasyonu, stok/depo takibi, ü
 
 - Şirket kullanıcıları başka kullanıcı ekleyemez; kullanıcı eklemek için admin'e başvurulur.
 - Kullanıcılar silinmez, **pasifleştirilir**; pasif kullanıcının tüm oturumları anında geçersiz olur. Şirket pasifleştirilirse o şirketin tüm kullanıcıları giriş yapamaz.
-- Admin yeni kullanıcı oluştururken geçici şifre belirler (ilk girişte şifre değiştirme zorunluluğu ❓ Faz 1).
+- Admin yeni kullanıcı oluştururken geçici şifre belirler; kullanıcı **ilk girişte şifresini değiştirmek zorundadır** (admin şifre sıfırladığında da) (K-051).
+- Hatalı giriş denemelerine karşı sadece hız sınırı (rate limit) uygulanır, hesap kilitlenmez (K-052). Admin şirket adına giriş yapamaz (K-053).
 - **Şifremi unuttum:** şifre sıfırlama bağlantısı uygulamanın kendi sistem SMTP hesabından gönderilir (K-025). Admin de panelden şifre sıfırlayabilir.
 - Aynı kullanıcı birden fazla cihazdan aynı anda giriş yapabilir.
 
@@ -34,7 +35,7 @@ Kapsam dışı (v1): resmi fatura kesme, GİB entegrasyonu, stok/depo takibi, ü
 | Adres | Ekran | Kim görür |
 |---|---|---|
 | `/` | **Tanıtım sayfası** | Herkes (giriş gerekmez) |
-| `/giris` | Giriş ekranı (+ şifremi unuttum) | Herkes |
+| `/giris` | Giriş ekranı (+ şifremi unuttum, "Beni hatırla" — K-063) | Herkes |
 | `/panel` | **Muhasebe ana ekranı** ve altındaki tüm muhasebe sayfaları | Şirket kullanıcıları |
 | `/admin` | Admin paneli | SystemAdmin |
 
@@ -62,7 +63,8 @@ Akış: Ziyaretçi siteye girer → tanıtım sayfasını görür → **"Giriş 
 - Her şirket kendi carilerini ekler; şirketler birbirinin carisini göremez.
 - **Zorunlu alanlar sadece:** Ünvan (ad) ve Vergi No/TCKN. Diğerleri opsiyonel: Vergi Dairesi, E-posta, Telefon, Adres, İl, İlçe, Yetkili kişi, Not.
 - Vergi No 10 hane (VKN algoritmasıyla), TCKN 11 hane (TCKN algoritmasıyla) doğrulanır.
-- Aynı şirkette aynı Vergi No ile ikinci cari ❓ (Faz 2; öneri: engelle, çünkü XML eşleştirmesi vergi numarasına dayanır).
+- Aynı şirkette aynı Vergi No ile ikinci cari açılamaz (K-055); XML eşleştirmesi vergi numarasına dayanır.
+- Cari türü (müşteri/tedarikçi) alanı yoktur (K-056). Carinin tek e-posta adresi olur (K-057).
 - Bir cari hem müşteri hem tedarikçi olabilir (alış ve satış faturası aynı cariye girilebilir).
 - Cari silinmez, hareketi varsa pasifleştirilir.
 
@@ -99,7 +101,9 @@ Pozitif bakiye (B) → cari şirkete borçlu. Negatif bakiye (A) → şirket car
 - Başlık: Yön (Satış/Alış), Tip (Normal/İade), Fatura No*, ETTN (ops., XML'den gelir), Fatura tarihi*, Vade tarihi, Cari*, Kaynak (Manuel/XML).
 - Kalem (detay) alanları: Sıra, Açıklama (ürün veya hizmet adı)*, Miktar*, Birim (Adet, Kg, Saat…), Birim fiyat*, İskonto (oran veya tutar), KDV oranı (%0, %1, %10, %20), KDV tutarı, Satır toplamı.
 - Toplamlar: Ara toplam, Toplam iskonto, KDV oranına göre KDV dökümü, Genel toplam. Toplamlar sunucuda hesaplanır; istemciden gelen toplam kullanılmaz, sadece karşılaştırılır.
-- Tevkifat/ÖTV ❓ (Faz 3).
+- Tevkifat desteklenir, ÖTV yoktur (K-058): faturada tevkifat oranı ve tutarı tutulur; cari hareketi = genel toplam − tevkifat.
+- İskonto satırda oran (%) veya tutar (₺) olarak seçilir (K-060). Birim sabit listeden (UBL kodları) seçilir, listede yoksa "Diğer" ile yazılır (K-062).
+- Fatura numarası her zaman elle girilir (XML'de XML'den gelir) (K-061). Silme yumuşak silmedir (K-059).
 - **Notlar:** Faturaya birden fazla not eklenebilir (not metni, ekleyen kullanıcı, tarih). Not ekleme/silme fatura tutarını etkilemez.
 - Fatura kaydı cari hesaba otomatik hareket olarak yansır (§5 tablosundaki yönle). Fatura düzenlenir/silinirse hareket de güncellenir.
 - Aynı şirkette aynı yön + aynı fatura no ile ikinci kayıt engellenir; ETTN varsa ETTN tekrarı da engellenir.
@@ -124,7 +128,7 @@ Pozitif bakiye (B) → cari şirkete borçlu. Negatif bakiye (A) → şirket car
 
 ## 9. Raporlar
 
-Metinde "birkaç çeşit rapor" denmiştir. Önerilen liste (Faz 7 başında kullanıcı onaylayacak):
+Metinde "birkaç çeşit rapor" denmiştir. Aşağıdaki liste onaylandı (K-070); raporlar Excel'e aktarılabilir (K-071):
 1. Cari Ekstre (ekranda; PDF için §8)
 2. Cari Bakiye Listesi (belirli tarih itibarıyla borçlu/alacaklı cariler)
 3. Fatura Listesi (yön, tarih aralığı, cari filtresi; toplamlarla)
@@ -144,22 +148,26 @@ Metinde "birkaç çeşit rapor" denmiştir. Önerilen liste (Faz 7 başında kul
 - Kullanıcı e-Arşiv/e-Fatura **UBL-TR XML** dosyasını yükler.
 - Sistem XML'i okur, **kaydetmeden** fatura formunu başlık ve kalemleriyle doldurur.
 - Yön otomatik bulunur: satıcı VKN = şirketin VKN'si → Satış; alıcı VKN = şirketin VKN'si → Alış.
+  - **İade faturası** (`IADE`, `TEVKIFATIADE`) ters yönde düzenlenir: müşterinin bize kestiği iade faturası **satış iadesi**, bizim tedarikçiye kestiğimiz iade faturası **alış iadesidir**. Cari her zaman karşı taraftır.
+  - Şirketin vergi numarası ne satıcıda ne alıcıda varsa yükleme reddedilir ("Bu fatura şirketinize ait değil").
 - XML'in para birimi TRY değilse yükleme "Sadece TL faturalar desteklenir" mesajıyla reddedilir (K-033).
-- Cari vergi numarasıyla eşleştirilir; yoksa formda "yeni cari oluştur" önerilir (bilgiler XML'den dolu gelir).
-- Kullanıcı isterse düzenler, sonra kaydeder. Aynı ETTN daha önce kaydedildiyse uyarı verilir.
+- Cari vergi numarasıyla eşleştirilir; yoksa formda "yeni cari" bilgileri XML'den dolu gelir ve fatura kaydedilirken cari de açılır (K-075).
+- Kullanıcı isterse düzenler, sonra kaydeder. Aynı ETTN veya fatura numarası daha önce kaydedildiyse, XML toplamı hesaplanan toplamdan farklıysa ya da desteklenmeyen birim/KDV oranı varsa uyarı verilir.
+- Bir seferde tek XML yüklenir (K-074). Yüklenen dosya 30 gün saklanır (K-021).
 
 ### 10.2 Excel ile cari listesi aktarımı
 - Kullanıcı **bizim verdiğimiz Excel şablonunu** indirir, doldurur, yükler.
 - Sistem satırları okur ve hataları işaretler (zorunlu alan, geçersiz vergi no, dosya içinde/veritabanında tekrar).
-- **Düzenlenebilir ekran** açılır; kullanıcı satırları düzeltir/siler, **onaylar**; kayıt API'ye gider. Sunucu tekrar doğrular; ya hepsi kaydedilir ya hiçbiri.
+- **Düzenlenebilir ekran** açılır; kullanıcı satırları düzeltir/siler, **onaylar**; kayıt API'ye gider. Sunucu tekrar doğrular; ya hepsi kaydedilir ya hiçbiri (K-076). En fazla 2.000 satır (K-077).
 
 ## 11. Mail
 
 - Mailler **şirketin kendi SMTP hesabından** gönderilir (kullanıcı onaylı). Şirket kullanıcısı SMTP ayarlarını girer ve "Test maili gönder" ile dener. Şifre şifrelenmiş saklanır.
-- Şirket kullanıcısı bir **imza** ve mail şablonları oluşturur (şirket başına bir set). Şablonlarda yer tutucular bulunur: `{{CariUnvan}}`, `{{FaturaNo}}`, `{{FaturaTarihi}}`, `{{VadeTarihi}}`, `{{GenelToplam}}`, `{{Yil}}`, `{{Bakiye}}`, `{{SirketUnvan}}`.
+- Şirket kullanıcısı bir **imza** ve mail şablonları oluşturur (şirket başına bir set; zengin metin düzenleyici, K-078). Şablonlarda yer tutucular bulunur: `{{CariUnvan}}`, `{{FaturaNo}}`, `{{FaturaTarihi}}`, `{{VadeTarihi}}`, `{{GenelToplam}}`, `{{Yil}}`, `{{Bakiye}}`, `{{SirketUnvan}}`, `{{SirketLogo}}`. Şablon girilmemişse hazır varsayılan metin kullanılır.
 - **Fatura maili:** kullanıcı tetikler; şablon fatura bilgileriyle doldurulur, imza eklenir, **faturaya yüklenmiş resmi PDF** ekte gider. Resmi PDF yüklenmemişse "Mail gönder" pasiftir ve kullanıcıya "Önce resmi PDF'i yükleyin" denir.
 - **Ekstre maili:** kullanıcı isterse carinin ekstresini PDF ekiyle mail atar.
-- Göndermeden önce alıcı, konu ve metin önizlenip düzenlenebilir. Her gönderim kaydedilir (alıcı, tarih, durum, hata).
+- Göndermeden önce alıcı, konu ve metin önizlenip düzenlenebilir. "Bana da gizli kopya gönder" kutucuğu isteğe bağlıdır; varsayılanı mail ayarlarından gelir, kopya gönderen adrese gider (K-080). Her gönderim kaydedilir (alıcı, tarih, durum, hata).
+- Şirket başına günde en fazla 200 mail gönderilir (test mailleri dahil); sınır koddadır (K-079).
 
 ## 12. Admin paneli (SystemAdmin)
 

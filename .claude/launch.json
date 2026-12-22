@@ -6,6 +6,16 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "web", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Get-Content .env | Where-Object { $_ -match '^[A-Za-z_]+=' } | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item -Path \"env:$k\" -Value $v }; dotnet ef database update -p src/Murekkep/Murekkep.Persistence -s src/Murekkep/Murekkep.WebAPI; if ($?) { dotnet run --project src/Murekkep/Murekkep.WebAPI --no-launch-profile --urls http://localhost:5080 }"
+      ],
+      "port": 5080
     }
   ]
 }

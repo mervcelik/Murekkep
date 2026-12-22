@@ -68,7 +68,7 @@ cp .env.example .env                          # şifreleri doldur; .env git'e gi
 dotnet tool restore                           # dotnet-ef (yerel araç)
 
 # Veritabanı (geliştirme)
-docker compose up -d mssql
+docker compose up -d mssql mailpit             # mailpit: sistem mailleri, http://localhost:8025
 dotnet ef database update -p src/Murekkep/Murekkep.Persistence -s src/Murekkep/Murekkep.WebAPI
 
 # Backend (SDK global.json ile sabit; test koşucusu Microsoft.Testing.Platform)
@@ -82,8 +82,12 @@ npm run dev                                   # http://localhost:5173
 npm run test
 npm run lint
 npm run typecheck
-npm run test:e2e                              # Playwright (üretim derlemesi üzerinde)
+npm run test:e2e                              # Playwright: üretim derlemesi + gerçek API (5081) + Murekkep_E2E veritabanı; mssql açık olmalı
 npm run api:types                             # API çalışırken OpenAPI'den src/shared/types/api.ts üretir
+
+# Yük ve güvenlik (Git Bash, kök dizinde; Docker + mssql açık olmalı; ikisi de Murekkep_Load veritabanını siler ve yeniden kurar)
+tests/load/run.sh                             # k6: 20 kullanıcı, 40 sn (SKIP_SEED=1: var olan veriyle)
+tests/security/zap.sh                         # OWASP ZAP: web + API; raporlar artifacts/zap/
 ```
 
 ## Lisans notları
