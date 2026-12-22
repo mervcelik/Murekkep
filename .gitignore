@@ -12,6 +12,8 @@ artifacts/
 # Uygulama çalışma zamanı
 logs/
 storage/
+# Windows büyük/küçük harf ayırmaz; kaynak klasörü yok sayılmasın.
+!src/Murekkep/Murekkep.Infrastructure/Storage/
 src/**/appsettings.Development.local.json
 
 # Ortam değişkenleri / sırlar

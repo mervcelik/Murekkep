@@ -108,6 +108,11 @@ jobs:
       - name: Playwright tarayıcısı
         run: npx playwright install --with-deps chromium
 
+      # Playwright API'yi başlatırken önce migration uygular; dotnet ef geri yüklenmiş paket ister.
+      - name: API paketlerini geri yükle
+        run: dotnet restore Murekkep.slnx
+        working-directory: .
+
       - name: E2E
         run: npm run test:e2e
 
