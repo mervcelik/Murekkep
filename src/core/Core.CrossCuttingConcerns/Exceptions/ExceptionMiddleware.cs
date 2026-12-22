@@ -14,6 +14,8 @@ namespace Core.CrossCuttingConcerns.Exceptions;
 public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
 {
     public const string InternalErrorCode = "INTERNAL_ERROR";
+    public const string PayloadTooLargeErrorCode = "PAYLOAD_TOO_LARGE";
+    public const string BadRequestErrorCode = "BAD_REQUEST";
     public const string ProblemContentType = "application/problem+json";
 
     public async Task InvokeAsync(HttpContext context)
@@ -75,6 +77,19 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
                     Detail = app.Message,
                 };
                 errorCode = app.ErrorCode;
+                break;
+
+            // Kestrel/form okuma hataları (ör. istek gövdesi sınırı aşıldı → 413).
+            case BadHttpRequestException badRequest:
+                problem = new ProblemDetails
+                {
+                    Status = badRequest.StatusCode,
+                    Title = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge ? "İstek çok büyük" : "Geçersiz istek",
+                    Detail = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge
+                        ? "Gönderilen dosya veya veri izin verilen boyutu aşıyor."
+                        : "İstek okunamadı.",
+                };
+                errorCode = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge ? PayloadTooLargeErrorCode : BadRequestErrorCode;
                 break;
 
             default:

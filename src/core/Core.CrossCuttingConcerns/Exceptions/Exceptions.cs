@@ -60,3 +60,14 @@ public class ValidationException : AppException
 
     public override string Title => "Doğrulama hatası";
 }
+
+/// <summary>Kimlik doğrulanamadı (yanlış şifre, geçersiz/süresi dolmuş oturum). HTTP 401.</summary>
+public class UnauthorizedException : AppException
+{
+    public const string DefaultErrorCode = "UNAUTHORIZED";
+
+    public UnauthorizedException(string message, string errorCode = DefaultErrorCode)
+        : base(errorCode, message, StatusCodes.Status401Unauthorized) { }
+
+    public override string Title => "Kimlik doğrulanamadı";
+}
