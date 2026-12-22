@@ -1,12 +1,15 @@
-import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
+import BusinessOutlined from '@mui/icons-material/BusinessOutlined'
+import { RequireAdmin, UserMenu } from '@/features/auth'
 import { SideNavLayout } from './SideNavLayout'
 import type { NavItem } from './navigation'
 
-const adminNavItems: NavItem[] = [
-  { label: 'Şirketler', to: '/admin', icon: AdminPanelSettingsOutlined, end: true },
-]
+const adminNavItems: NavItem[] = [{ label: 'Şirketler', to: '/admin', icon: BusinessOutlined }]
 
-/** /admin altındaki SystemAdmin ekranlarının iskeleti. Yetki kontrolü (RequireAdmin) Faz 1'de. */
+/** /admin altındaki SystemAdmin ekranları. */
 export default function AdminLayout() {
-  return <SideNavLayout title="Mürekkep · Yönetim" navItems={adminNavItems} />
+  return (
+    <RequireAdmin>
+      <SideNavLayout title="Mürekkep · Yönetim" navItems={adminNavItems} actions={<UserMenu />} />
+    </RequireAdmin>
+  )
 }

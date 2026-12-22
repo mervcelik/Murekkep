@@ -1,7 +1,6 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
-import { useDispatch, useSelector } from 'react-redux'
-import { authSlice } from '@/features/auth'
+import { authSlice } from '@/shared/auth/slice'
 import { baseApi } from '@/shared/api/baseApi'
 
 const rootReducer = combineReducers({
@@ -27,5 +26,5 @@ export const store = makeStore()
 export type AppStore = ReturnType<typeof makeStore>
 export type AppDispatch = AppStore['dispatch']
 
-export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
-export const useAppSelector = useSelector.withTypes<RootState>()
+// Hook'lar ayrı dosyada (app/hooks.ts): feature'lar store'u import etmeden kullanabilsin.
+export { useAppDispatch, useAppSelector } from './hooks'

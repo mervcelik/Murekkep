@@ -1,7 +1,12 @@
+import { RequireCompanyUser, UserMenu } from '@/features/auth'
 import { SideNavLayout } from './SideNavLayout'
 import { panelNavItems } from './navigation'
 
-/** /panel altındaki muhasebe ekranlarının iskeleti. Yetki kontrolü (RequireAuth) Faz 1'de. */
+/** /panel altındaki muhasebe ekranları: sadece şirket kullanıcıları. */
 export default function AppLayout() {
-  return <SideNavLayout title="Mürekkep" navItems={panelNavItems} />
+  return (
+    <RequireCompanyUser>
+      <SideNavLayout title="Mürekkep" navItems={panelNavItems} actions={<UserMenu />} />
+    </RequireCompanyUser>
+  )
 }

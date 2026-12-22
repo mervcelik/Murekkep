@@ -6,12 +6,12 @@ test('uygulama açılıyor: tanıtım sayfası logo, slogan ve giriş butonuyla 
   await page.goto('/')
 
   await expect(page).toHaveTitle('Mürekkep — Ön Muhasebe')
-  await expect(page.getByRole('img', { name: 'Mürekkep' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Mürekkep' }).first()).toBeVisible()
   await expect(
     page.getByRole('heading', { name: 'İşinizin hesabı her zaman elinizde' }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'Giriş yap' }).click()
+  await page.getByRole('link', { name: 'Giriş yap' }).first().click()
   await expect(page).toHaveURL(/\/giris$/)
 })
 

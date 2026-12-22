@@ -1,6 +1,5 @@
 import { createTheme } from '@mui/material/styles'
 import { trTR as coreTrTR } from '@mui/material/locale'
-import { trTR as dataGridTrTR } from '@mui/x-data-grid/locales'
 import { trTR as pickersTrTR } from '@mui/x-date-pickers/locales'
 
 /**
@@ -60,6 +59,7 @@ export const theme = createTheme(
     },
   },
   coreTrTR,
-  dataGridTrTR,
+  // DataGrid dil paketi burada değil, tabloyu kullanan bileşende (localeText): temaya girerse
+  // DataGrid kodu her sayfada indirilir.
   pickersTrTR,
 )

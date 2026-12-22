@@ -46,3 +46,13 @@ function toDate(value: string | Date): Date {
   }
   return date
 }
+
+/** Bugünün tarihi (Europe/Istanbul) yyyy-MM-dd biçiminde; tarih alanlarının varsayılanı. */
+export function todayIstanbul(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Istanbul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}

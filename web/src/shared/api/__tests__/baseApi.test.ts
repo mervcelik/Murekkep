@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { makeStore } from '@/app/store'
-import { accessTokenReceived } from '@/features/auth'
+import { sessionStarted } from '@/shared/auth/slice'
+import { makeSession } from '@/test/fixtures'
 import { baseApi } from '@/shared/api/baseApi'
 import { server } from '@/test/msw/server'
 
@@ -22,7 +23,7 @@ describe('baseApi', () => {
       }),
     )
     const store = makeStore()
-    store.dispatch(accessTokenReceived('test-token'))
+    store.dispatch(sessionStarted(makeSession(undefined, 'test-token')))
 
     const result = await store.dispatch(testApi.endpoints.ping.initiate())
 
