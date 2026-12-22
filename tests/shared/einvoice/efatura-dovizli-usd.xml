@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sentetik test faturası (Mürekkep). Gerçek kişi/şirket bilgisi içermez. -->
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+  <cbc:CustomizationID>TR1.2</cbc:CustomizationID>
+  <cbc:ProfileID>TICARIFATURA</cbc:ProfileID>
+  <cbc:ID>USD2026000000001</cbc:ID>
+  <cbc:UUID>6c7d8e9f-0a1b-4c2d-8e3f-4a5b6c7d8e9f</cbc:UUID>
+  <cbc:IssueDate>2026-12-15</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>SATIS</cbc:InvoiceTypeCode>
+  <cbc:Note>Örnek not</cbc:Note>
+  <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
+  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyIdentification><cbc:ID schemeID="VKN">9876543217</cbc:ID></cac:PartyIdentification>
+      <cac:PartyName><cbc:Name>YABANCI TEDARİK A.Ş.</cbc:Name></cac:PartyName>
+      <cac:PostalAddress><cbc:StreetName>Örnek Cad.</cbc:StreetName><cbc:BuildingNumber>5</cbc:BuildingNumber><cbc:CitySubdivisionName>Kadıköy</cbc:CitySubdivisionName><cbc:CityName>İstanbul</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>
+      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>KADIKÖY</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>
+      <cac:Contact><cbc:Telephone></cbc:Telephone><cbc:ElectronicMail></cbc:ElectronicMail></cac:Contact>
+      
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cac:Party>
+      <cac:PartyIdentification><cbc:ID schemeID="VKN">1111111114</cbc:ID></cac:PartyIdentification>
+      <cac:PartyName><cbc:Name>TEST ŞİRKETİ LTD. ŞTİ.</cbc:Name></cac:PartyName>
+      <cac:PostalAddress><cbc:StreetName>Örnek Cad.</cbc:StreetName><cbc:BuildingNumber>5</cbc:BuildingNumber><cbc:CitySubdivisionName>Kadıköy</cbc:CitySubdivisionName><cbc:CityName>İstanbul</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>
+      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>KADIKÖY</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>
+      <cac:Contact><cbc:Telephone></cbc:Telephone><cbc:ElectronicMail></cbc:ElectronicMail></cac:Contact>
+      
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+
+  <cac:TaxTotal><cbc:TaxAmount currencyID="USD">20</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="USD">100</cbc:TaxableAmount><cbc:TaxAmount currencyID="USD">20</cbc:TaxAmount><cbc:Percent>20</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="USD">100</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="USD">100</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="USD">120</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="USD">120</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="USD">100</cbc:LineExtensionAmount>
+    
+    <cac:TaxTotal><cbc:TaxAmount currencyID="USD">20</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="USD">100</cbc:TaxableAmount><cbc:TaxAmount currencyID="USD">20</cbc:TaxAmount><cbc:Percent>20</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>
+    <cac:Item><cbc:Name>Danışmanlık</cbc:Name></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="USD">100</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>

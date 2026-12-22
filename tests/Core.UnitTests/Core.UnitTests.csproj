@@ -14,5 +14,7 @@
     <ProjectReference Include="..\..\src\core\Core.CrossCuttingConcerns\Core.CrossCuttingConcerns.csproj" />
     <ProjectReference Include="..\..\src\core\Core.Persistence\Core.Persistence.csproj" />
     <ProjectReference Include="..\..\src\core\Core.Domain\Core.Domain.csproj" />
+    <ProjectReference Include="..\..\src\core\Core.Security\Core.Security.csproj" />
+    <ProjectReference Include="..\..\src\core\Core.Mailing\Core.Mailing.csproj" />
   </ItemGroup>
 </Project>

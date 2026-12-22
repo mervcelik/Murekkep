@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Murekkep\Murekkep.Domain\Murekkep.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Frontend ile ortak fatura hesaplama test verisi -->
+    <None Include="..\shared\invoice-calculation-cases.json" Link="TestData\invoice-calculation-cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

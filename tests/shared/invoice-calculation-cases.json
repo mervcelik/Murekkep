@@ -1,0 +1,122 @@
+{
+  "_aciklama": "Fatura hesaplama ortak test verisi. Backend (InvoiceCalculatorTests) ve frontend (useInvoiceTotals testleri) aynı dosyayı okur; iki taraf aynı sonucu vermek zorundadır (03-FAZLAR.md Faz 3).",
+  "cases": [
+    {
+      "name": "kuruş yuvarlama: 3 × 33,335",
+      "withholdingTenths": null,
+      "lines": [{ "quantity": 3, "unitPrice": 33.335, "discountType": "None", "discountValue": 0, "vatRate": 20 }],
+      "expected": {
+        "lines": [{ "grossAmount": 100.01, "discountAmount": 0, "netAmount": 100.01, "vatAmount": 20.0, "lineTotal": 120.01 }],
+        "grossTotal": 100.01, "discountTotal": 0, "netTotal": 100.01, "vatTotal": 20.0, "grandTotal": 120.01,
+        "withholdingAmount": 0, "payableTotal": 120.01,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 100.01, "vatAmount": 20.0 }]
+      }
+    },
+    {
+      "name": "çoklu KDV oranı ve %0 KDV",
+      "withholdingTenths": null,
+      "lines": [
+        { "quantity": 2, "unitPrice": 50, "discountType": "None", "discountValue": 0, "vatRate": 20 },
+        { "quantity": 1, "unitPrice": 200, "discountType": "None", "discountValue": 0, "vatRate": 10 },
+        { "quantity": 4, "unitPrice": 12.5, "discountType": "None", "discountValue": 0, "vatRate": 1 },
+        { "quantity": 1, "unitPrice": 30, "discountType": "None", "discountValue": 0, "vatRate": 0 }
+      ],
+      "expected": {
+        "lines": [
+          { "grossAmount": 100, "discountAmount": 0, "netAmount": 100, "vatAmount": 20, "lineTotal": 120 },
+          { "grossAmount": 200, "discountAmount": 0, "netAmount": 200, "vatAmount": 20, "lineTotal": 220 },
+          { "grossAmount": 50, "discountAmount": 0, "netAmount": 50, "vatAmount": 0.5, "lineTotal": 50.5 },
+          { "grossAmount": 30, "discountAmount": 0, "netAmount": 30, "vatAmount": 0, "lineTotal": 30 }
+        ],
+        "grossTotal": 380, "discountTotal": 0, "netTotal": 380, "vatTotal": 40.5, "grandTotal": 420.5,
+        "withholdingAmount": 0, "payableTotal": 420.5,
+        "vatBreakdown": [
+          { "vatRate": 0, "netAmount": 30, "vatAmount": 0 },
+          { "vatRate": 1, "netAmount": 50, "vatAmount": 0.5 },
+          { "vatRate": 10, "netAmount": 200, "vatAmount": 20 },
+          { "vatRate": 20, "netAmount": 100, "vatAmount": 20 }
+        ]
+      }
+    },
+    {
+      "name": "oran ve tutar iskontosu",
+      "withholdingTenths": null,
+      "lines": [
+        { "quantity": 10, "unitPrice": 19.99, "discountType": "Rate", "discountValue": 15, "vatRate": 20 },
+        { "quantity": 1, "unitPrice": 1000, "discountType": "Amount", "discountValue": 12.5, "vatRate": 20 }
+      ],
+      "expected": {
+        "lines": [
+          { "grossAmount": 199.9, "discountAmount": 29.99, "netAmount": 169.91, "vatAmount": 33.98, "lineTotal": 203.89 },
+          { "grossAmount": 1000, "discountAmount": 12.5, "netAmount": 987.5, "vatAmount": 197.5, "lineTotal": 1185 }
+        ],
+        "grossTotal": 1199.9, "discountTotal": 42.49, "netTotal": 1157.41, "vatTotal": 231.48, "grandTotal": 1388.89,
+        "withholdingAmount": 0, "payableTotal": 1388.89,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 1157.41, "vatAmount": 231.48 }]
+      }
+    },
+    {
+      "name": "tevkifat 5/10",
+      "withholdingTenths": 5,
+      "lines": [{ "quantity": 1, "unitPrice": 10000, "discountType": "None", "discountValue": 0, "vatRate": 20 }],
+      "expected": {
+        "lines": [{ "grossAmount": 10000, "discountAmount": 0, "netAmount": 10000, "vatAmount": 2000, "lineTotal": 12000 }],
+        "grossTotal": 10000, "discountTotal": 0, "netTotal": 10000, "vatTotal": 2000, "grandTotal": 12000,
+        "withholdingAmount": 1000, "payableTotal": 11000,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 10000, "vatAmount": 2000 }]
+      }
+    },
+    {
+      "name": "tevkifat 9/10 ve yuvarlama",
+      "withholdingTenths": 9,
+      "lines": [{ "quantity": 1, "unitPrice": 333.33, "discountType": "None", "discountValue": 0, "vatRate": 20 }],
+      "expected": {
+        "lines": [{ "grossAmount": 333.33, "discountAmount": 0, "netAmount": 333.33, "vatAmount": 66.67, "lineTotal": 400 }],
+        "grossTotal": 333.33, "discountTotal": 0, "netTotal": 333.33, "vatTotal": 66.67, "grandTotal": 400,
+        "withholdingAmount": 60, "payableTotal": 340,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 333.33, "vatAmount": 66.67 }]
+      }
+    },
+    {
+      "name": "ondalık miktar: 2,5 kg × 8,40",
+      "withholdingTenths": null,
+      "lines": [{ "quantity": 2.5, "unitPrice": 8.4, "discountType": "None", "discountValue": 0, "vatRate": 1 }],
+      "expected": {
+        "lines": [{ "grossAmount": 21, "discountAmount": 0, "netAmount": 21, "vatAmount": 0.21, "lineTotal": 21.21 }],
+        "grossTotal": 21, "discountTotal": 0, "netTotal": 21, "vatTotal": 0.21, "grandTotal": 21.21,
+        "withholdingAmount": 0, "payableTotal": 21.21,
+        "vatBreakdown": [{ "vatRate": 1, "netAmount": 21, "vatAmount": 0.21 }]
+      }
+    },
+    {
+      "name": "yarım kuruş sıfırdan uzağa: 0,5 × 0,01",
+      "withholdingTenths": null,
+      "lines": [{ "quantity": 0.5, "unitPrice": 0.01, "discountType": "None", "discountValue": 0, "vatRate": 20 }],
+      "expected": {
+        "lines": [{ "grossAmount": 0.01, "discountAmount": 0, "netAmount": 0.01, "vatAmount": 0, "lineTotal": 0.01 }],
+        "grossTotal": 0.01, "discountTotal": 0, "netTotal": 0.01, "vatTotal": 0, "grandTotal": 0.01,
+        "withholdingAmount": 0, "payableTotal": 0.01,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 0.01, "vatAmount": 0 }]
+      }
+    },
+    {
+      "name": "çok kalemli kuruş birikimi: satır bazında yuvarlanır",
+      "withholdingTenths": null,
+      "lines": [
+        { "quantity": 1, "unitPrice": 0.125, "discountType": "None", "discountValue": 0, "vatRate": 20 },
+        { "quantity": 1, "unitPrice": 0.125, "discountType": "None", "discountValue": 0, "vatRate": 20 },
+        { "quantity": 1, "unitPrice": 0.125, "discountType": "None", "discountValue": 0, "vatRate": 20 }
+      ],
+      "expected": {
+        "lines": [
+          { "grossAmount": 0.13, "discountAmount": 0, "netAmount": 0.13, "vatAmount": 0.03, "lineTotal": 0.16 },
+          { "grossAmount": 0.13, "discountAmount": 0, "netAmount": 0.13, "vatAmount": 0.03, "lineTotal": 0.16 },
+          { "grossAmount": 0.13, "discountAmount": 0, "netAmount": 0.13, "vatAmount": 0.03, "lineTotal": 0.16 }
+        ],
+        "grossTotal": 0.39, "discountTotal": 0, "netTotal": 0.39, "vatTotal": 0.09, "grandTotal": 0.48,
+        "withholdingAmount": 0, "payableTotal": 0.48,
+        "vatBreakdown": [{ "vatRate": 20, "netAmount": 0.39, "vatAmount": 0.09 }]
+      }
+    }
+  ]
+}

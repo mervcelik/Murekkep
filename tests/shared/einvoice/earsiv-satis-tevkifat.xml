@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sentetik test faturası (Mürekkep). Gerçek kişi/şirket bilgisi içermez. -->
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+  <cbc:CustomizationID>TR1.2</cbc:CustomizationID>
+  <cbc:ProfileID>EARSIVFATURA</cbc:ProfileID>
+  <cbc:ID>TST2026000000007</cbc:ID>
+  <cbc:UUID>2a9c8e7f-6b5d-4c3b-9a1f-0e2d3c4b5a69</cbc:UUID>
+  <cbc:IssueDate>2026-12-12</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>TEVKIFAT</cbc:InvoiceTypeCode>
+  <cbc:Note>Örnek not</cbc:Note>
+  <cbc:DocumentCurrencyCode>TRY</cbc:DocumentCurrencyCode>
+  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyIdentification><cbc:ID schemeID="VKN">1111111114</cbc:ID></cac:PartyIdentification>
+      <cac:PartyName><cbc:Name>TEST ŞİRKETİ LTD. ŞTİ.</cbc:Name></cac:PartyName>
+      <cac:PostalAddress><cbc:StreetName>Örnek Cad.</cbc:StreetName><cbc:BuildingNumber>5</cbc:BuildingNumber><cbc:CitySubdivisionName>Kadıköy</cbc:CitySubdivisionName><cbc:CityName>İstanbul</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>
+      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>KADIKÖY</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>
+      <cac:Contact><cbc:Telephone></cbc:Telephone><cbc:ElectronicMail></cbc:ElectronicMail></cac:Contact>
+      
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cac:Party>
+      <cac:PartyIdentification><cbc:ID schemeID="VKN">2222222224</cbc:ID></cac:PartyIdentification>
+      <cac:PartyName><cbc:Name>MÜŞTERİ HİZMET A.Ş.</cbc:Name></cac:PartyName>
+      <cac:PostalAddress><cbc:StreetName>Örnek Cad.</cbc:StreetName><cbc:BuildingNumber>5</cbc:BuildingNumber><cbc:CitySubdivisionName>Kadıköy</cbc:CitySubdivisionName><cbc:CityName>İstanbul</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>
+      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>KADIKÖY</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>
+      <cac:Contact><cbc:Telephone></cbc:Telephone><cbc:ElectronicMail>muhasebe@musteri.example</cbc:ElectronicMail></cac:Contact>
+      
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:WithholdingTaxTotal><cbc:TaxAmount currencyID="TRY">1000</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="TRY">2000</cbc:TaxableAmount><cbc:TaxAmount currencyID="TRY">1000</cbc:TaxAmount><cbc:Percent>50</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV TEVKİFAT</cbc:Name><cbc:TaxTypeCode>604</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:WithholdingTaxTotal>
+  <cac:TaxTotal><cbc:TaxAmount currencyID="TRY">2000</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="TRY">10000</cbc:TaxableAmount><cbc:TaxAmount currencyID="TRY">2000</cbc:TaxAmount><cbc:Percent>20</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="TRY">10000</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="TRY">10000</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="TRY">12000</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="TRY">11000</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="TRY">10000</cbc:LineExtensionAmount>
+    
+    <cac:TaxTotal><cbc:TaxAmount currencyID="TRY">2000</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="TRY">10000</cbc:TaxableAmount><cbc:TaxAmount currencyID="TRY">2000</cbc:TaxAmount><cbc:Percent>20</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>
+    <cac:Item><cbc:Name>Temizlik hizmeti</cbc:Name></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="TRY">10000</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>

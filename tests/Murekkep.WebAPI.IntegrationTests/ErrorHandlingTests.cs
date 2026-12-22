@@ -9,9 +9,16 @@ using Murekkep.WebAPI.IntegrationTests.Infrastructure;
 
 namespace Murekkep.WebAPI.IntegrationTests;
 
-/// <summary>Gerçek pipeline'da hata middleware'inin ProblemDetails ürettiğini doğrular.</summary>
-public sealed class ErrorHandlingTests(ApiFactory factory)
+/// <summary>
+/// Gerçek pipeline'da hata middleware'inin ProblemDetails ürettiğini doğrular.
+/// Tüm uçlar varsayılan olarak oturum ister (fallback policy); bu yüzden istekler oturumla yapılır.
+/// </summary>
+public sealed class ErrorHandlingTests(ApiFactory factory) : IAsyncLifetime
 {
+    public async ValueTask InitializeAsync() => await factory.ResetDatabaseAsync();
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>Uygulamanın pipeline'ının sonuna hata fırlatan test uçları ekler.</summary>
@@ -25,14 +32,18 @@ public sealed class ErrorHandlingTests(ApiFactory factory)
         };
     }
 
-    private HttpClient CreateClient() =>
-        factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IStartupFilter, ThrowingEndpoints>()))
-            .CreateClient();
+    private async Task<HttpClient> CreateClientAsync()
+    {
+        var host = factory.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IStartupFilter, ThrowingEndpoints>()));
+        var api = new TestApi(host);
+        var session = await api.LoginAdminAsync();
+        return api.Client(session.AccessToken);
+    }
 
     [Fact]
     public async Task Is_hatasi_ProblemDetails_ve_errorCode_ile_doner()
     {
-        using var client = CreateClient();
+        using var client = await CreateClientAsync();
 
         var response = await client.GetAsync(new Uri("/__test/conflict", UriKind.Relative), Ct);
 
@@ -46,7 +57,7 @@ public sealed class ErrorHandlingTests(ApiFactory factory)
     [Fact]
     public async Task Beklenmeyen_hata_500_ve_genel_mesajla_doner()
     {
-        using var client = CreateClient();
+        using var client = await CreateClientAsync();
 
         var response = await client.GetAsync(new Uri("/__test/crash", UriKind.Relative), Ct);
 
@@ -56,12 +67,24 @@ public sealed class ErrorHandlingTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Tanimsiz_api_adresi_404_doner()
+    public async Task Tanimsiz_api_adresi_oturumla_404_doner()
+    {
+        var api = new TestApi(factory);
+        var session = await api.LoginAdminAsync();
+        using var client = api.Client(session.AccessToken);
+
+        var response = await client.GetAsync(new Uri("/api/v1/olmayan", UriKind.Relative), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Tanimsiz_api_adresi_oturumsuz_401_doner_ve_uc_varligini_aciga_vurmaz()
     {
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync(new Uri("/api/v1/olmayan", UriKind.Relative), Ct);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 }

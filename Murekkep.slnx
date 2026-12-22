@@ -26,6 +26,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Core.UnitTests/Core.UnitTests.csproj" />
     <Project Path="tests/Murekkep.Application.UnitTests/Murekkep.Application.UnitTests.csproj" />
+    <Project Path="tests/Murekkep.Domain.UnitTests/Murekkep.Domain.UnitTests.csproj" />
     <Project Path="tests/Murekkep.ArchitectureTests/Murekkep.ArchitectureTests.csproj" />
     <Project Path="tests/Murekkep.WebAPI.IntegrationTests/Murekkep.WebAPI.IntegrationTests.csproj" />
   </Folder>
