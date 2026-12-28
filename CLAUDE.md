@@ -85,6 +85,9 @@ npm run typecheck
 npm run test:e2e                              # Playwright: üretim derlemesi + gerçek API (5081) + Murekkep_E2E veritabanı; mssql açık olmalı
 npm run api:types                             # API çalışırken OpenAPI'den src/shared/types/api.ts üretir
 
+# Demo verisi (kök dizinde, API çalışırken; yerel veritabanına bir demo firma, kullanıcı, 15 cari ve hareketlerini ekler)
+node --env-file=.env tests/demo/demo-veri.mjs
+
 # Yük ve güvenlik (Git Bash, kök dizinde; Docker + mssql açık olmalı; ikisi de Murekkep_Load veritabanını siler ve yeniden kurar)
 tests/load/run.sh                             # k6: 20 kullanıcı, 40 sn (SKIP_SEED=1: var olan veriyle)
 tests/security/zap.sh                         # OWASP ZAP: web + API; raporlar artifacts/zap/
