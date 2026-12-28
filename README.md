@@ -143,6 +143,3 @@ docs/            Gereksinimler, mimari, fazlar ve kararlar
 - [Fazlar](docs/03-FAZLAR.md)
 - [Kararlar](docs/04-KARARLAR.md)
 
-## Lisans
-
-Bu depo için henüz bir lisans belirlenmemiştir. Kullanılan MediatR, AutoMapper ve QuestPDF kütüphanelerinin kendi lisans koşulları vardır; ticari kullanımdan önce kontrol edin.
